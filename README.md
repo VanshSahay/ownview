@@ -28,6 +28,17 @@ Not ready to install? `ownview export site` builds a static **replay** site with
 
 ## Use it on your own code
 
+### Without changing anything
+
+```sh
+ownview analyze src/main.rs     # one file
+ownview analyze .               # a Cargo project (add --bin <name> if it has several targets)
+```
+
+This compiles your code and reads the borrow checker's own data (MIR and NLL facts), then shows every move, borrow and drop per function, with each borrow ending on the line rustc says it ends. It is static: one path per function, no values. It relies on rustc's unstable `-Z` dump flags (via `RUSTC_BOOTSTRAP=1`), tested on 1.99. Analyzing a Cargo project runs its `build.rs` and proc macros, so only analyze code you trust.
+
+### With the tracer
+
 Wrap your program in `ownview::run` and create values with `Own`. The guards are real references, so rustc enforces the usual rules.
 
 ```rust

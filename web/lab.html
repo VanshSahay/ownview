@@ -128,6 +128,7 @@ li.on{color:var(--ink);font-weight:600}li{cursor:pointer}li:hover{color:var(--in
     <a class="nav on" id=nhome href="#/"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Home</a>
     <div class=lbl>Workspace</div>
     <a class=nav id=nscratch href="#/scratch"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>Scratch experiment</a>
+    <a class=nav id=nan href="#/analyze"><svg viewBox="0 0 24 24"><circle cx=11 cy=11 r=7 /><path d="M20 20l-4-4"/></svg>Analyze any code</a>
     <a class=nav id=nchal href="#/challenges"><svg viewBox="0 0 24 24"><path d="M12 3l9 4.5v9L12 21l-9-4.5v-9L12 3zM12 12l9-4.5M12 12v9M12 12L3 7.5"/></svg>Challenges<span class=cnt id=ccnt>0</span></a>
     <button class=nav id=nimp style="width:100%;border:0;background:none;font:500 14px var(--sans);text-align:left"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 15v5h16v-5"/></svg>Import artifact</button>
     <input type=file id=file accept=".json,application/json" hidden>
@@ -193,6 +194,8 @@ const $=id=>document.getElementById(id),T=new URLSearchParams(location.search).g
 const store=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const done=new Set(store('ownview-done',[])),recent=store('ownview-recent',[]);
 const SCRATCH={id:'scratch',cat:'Workspace',title:'Scratch experiment',about:'Write anything with Own, borrow, borrow_mut, mv and dup. Press Run to trace it.',code:'use ownview::Own;\n\nfn main() {\n    ownview::run(|| {\n        let s = Own::new("s", String::from("hello"));\n        let t = s.mv("t");\n        println!("{}", *t.borrow());\n    });\n}\n'};
+const ANALYZE={id:'analyze',cat:'Workspace',title:'Analyze any code',about:'Paste ordinary Rust, with no ownview calls. ownview reads the borrow checker\'s own data and lists each move, borrow and drop it finds. Static: it follows one path through each function.',code:'fn take(v: Vec<i32>) -> usize {\n    v.len()\n}\n\nfn main() {\n    let mut nums = vec![1, 2, 3];\n    let first = &nums[0];\n    println!("{first}");\n    nums.push(4);\n    let total = take(nums);\n    println!("{total}");\n}\n'};
+let AN=null,anLoaded=false;
 let DEMO=false,imported=null,labs=[],cur,E=[],S=[],timer,curLine=0,errLines=new Set(),errCode='',pred=null,lastOk=null;
 const isBad=x=>x.cat=='Compiler errors';
 const KW=/^(as|break|const|continue|crate|else|enum|extern|false|fn|for|if|impl|in|let|loop|match|mod|move|mut|pub|ref|return|self|Self|static|struct|super|trait|true|type|unsafe|use|where|while)$/;
@@ -207,14 +210,14 @@ function paint(){
   code.style.height=Math.max(L.length*21+28+16,300)+'px';
   hl.scrollLeft=code.scrollLeft;
 }
-const say=([k,a,b])=>(a=esc(a),b=esc(b),{create:b?`<em>${a}</em> created (${b})`:`<em>${a}</em> created and owns its value`,move:`<em>${a}</em> moved into <em>${b}</em>; ${a} can no longer be used`,borrow:`<em>${a}</em> borrowed ${b=='&'?'shared (&)':'mutably (&mut)'}`,release:`borrow of <em>${a}</em> (${b}) ended`,drop:`<em>${a}</em> dropped; its value is freed`}[k]);
+const say=([k,a,b])=>(a=esc(a),b=esc(b),{create:b?`<em>${a}</em> created (${b})`:`<em>${a}</em> created and owns its value`,move:b=='return'?`<em>${a}</em> returned to the caller`:`<em>${a}</em> moved into <em>${b}</em>; ${a} can no longer be used`,borrow:`<em>${a}</em> borrowed ${b=='&'?'shared (&)':'mutably (&mut)'}`,release:`borrow of <em>${a}</em> (${b}) ended`,drop:`<em>${a}</em> dropped; its value is freed`}[k]);
 const plain=e=>say(e).replace(/<[^>]+>/g,'');
 function build(){
   const v={},order=[];S=[];
   E.forEach(([k,a,b])=>{
     if(k=='create'){if(!v[a])order.push(a);v[a]={st:'alive',sh:0,mu:0}}
     const x=v[a];
-    if(k=='move'){x.st='moved';if(!v[b])order.push(b);v[b]={st:'alive',sh:0,mu:0}}
+    if(k=='move'){x.st='moved';if(!/\(\)$|^return$/.test(b)){if(!v[b])order.push(b);v[b]={st:'alive',sh:0,mu:0}}}
     else if(k=='drop')x.st='dropped';
     else if(k=='borrow')b=='&'?x.sh++:x.mu++;
     else if(k=='release')b=='&'?x.sh--:x.mu--;
@@ -266,22 +269,37 @@ predict.onclick=e=>{const v=e.target.dataset?.v;if(v==null||lastOk!==null)return
 function openLab(x){
   cur=x;stop();errLines=new Set();errCode='';pred=null;lastOk=null;
   title.textContent=x.title;about.textContent=x.about;code.value=x.id=='import'?x.code:localStorage.getItem(key())??x.code;
-  const bad=isBad(x);badge.hidden=x.id=='scratch';badge.textContent=bad?'fix the compile error':'trace it';badge.className='badge '+(bad?'bad':'ok');
+  const bad=isBad(x);badge.hidden=x.id=='scratch'||x.id=='analyze';predict.hidden=x.id=='analyze';badge.textContent=bad?'fix the compile error':'trace it';badge.className='badge '+(bad?'bad':'ok');
   show([],'');tab('pt');renderPredict();renderGroups();
   setStatus('',bad?'This one does not compile yet. Run it, read the error, then fix it.':'Press Run to trace it.');
+}
+const NOTE='Static analysis of the compiled MIR, not a run. Each function follows one path: loops run once and if/else follows the first branch. Borrows end where rustc\'s borrow checker says they end.';
+function showFn(i){
+  const f=AN.fns[i];stop();
+  if(AN.files[f.file]!=null&&code.value!==AN.files[f.file]){code.value=AN.files[f.file];paint()}
+  show(f.events,NOTE);
+}
+function afterAnalyze(r,pre){
+  AN=r;cur=cur||ANALYZE;
+  if(pre){const f=r.fns.find(x=>x.name=='main')||r.fns[0];if(r.files[f.file]!=null){code.value=r.files[f.file];paint()}}
+  const d=Math.max(0,r.fns.findIndex(x=>x.name=='main'));
+  setStatus('ok',`✓ analyzed · ${r.fns.length} function${r.fns.length==1?'':'s'} <span class=sp></span><select id=fnsel>${r.fns.map((f,i)=>`<option value=${i}${i==d?' selected':''}>${esc(f.name)}${f.file&&f.file!='main.rs'?' · '+esc(f.file):''}</option>`).join('')}</select>`);
+  $('fnsel').onchange=e=>showFn(+e.target.value);
+  r.fns.length?(showFn(d),tab('pt'),setTimeout(toggle,150)):setStatus('bad','No ownership events found in this code.');
 }
 function jump(n){code.focus();const p=code.value.split('\n').slice(0,n-1).join('\n').length+(n>1);code.setSelectionRange(p,p);gut.children[n-1]?.scrollIntoView({block:'center',behavior:'smooth'})}
 async function go(){
   if(DEMO&&(!cur.result||code.value!==cur.code)){setStatus('bad','Replay mode: running edited code needs the local runner. <a href="docs.html#start" style="color:inherit;text-decoration:underline">Install it</a> with one command.');tab('pt');return}
   run.disabled=true;setStatus('','compiling…');
   try{
-    const r=DEMO?cur.result:await(await fetch('/api/run',{method:'POST',headers:H,body:code.value})).json();
+    const r=DEMO?cur.result:await(await fetch(cur.id=='analyze'?'/api/analyze':'/api/run',{method:'POST',headers:H,body:code.value})).json();
     errLines=new Set([...r.stderr.matchAll(/-->\s*\S*main\.rs:(\d+):\d+/g)].map(m=>+m[1]));
     errCode=(r.stderr.match(/error\[(E\d+)\]/)||[])[1]||'';
     show(r.events,r.ok?[r.stdout,r.stderr].filter(Boolean).join('\n')||'(no output)':r.stderr||r.stdout,!r.ok);
     lastOk=r.ok;renderPredict();
-    recent.unshift({id:cur.id,title:cur.title,ok:r.ok,n:r.events.length,ts:Date.now()});recent.length=Math.min(recent.length,6);localStorage.setItem('ownview-recent',JSON.stringify(recent));
-    if(r.ok){
+    cur.id!='analyze'&&recent.unshift({id:cur.id,title:cur.title,ok:r.ok,n:r.events.length,ts:Date.now()});recent.length=Math.min(recent.length,6);localStorage.setItem('ownview-recent',JSON.stringify(recent));
+    if(r.ok&&cur.id=='analyze')afterAnalyze(r);
+    else if(r.ok){
       if(cur.id!='scratch'){done.add(cur.id);localStorage.setItem('ownview-done',JSON.stringify([...done]));renderGroups()}
       const i=labs.indexOf(cur),nx=i>=0&&labs[i+1];
       setStatus('ok',`✓ compiled and ran · ${r.events.length} events`+(nx?` <span class=sp></span><button class=sm id=nx>Next lab →</button>`:''));
@@ -312,11 +330,12 @@ function renderHome(){
 }
 const recentEl=$('recent');
 function route(){
-  const h=location.hash,m=h.match(/^#\/lab\/(.+)/),page=m||h=='#/scratch'||(h=='#/import'&&imported)?'lab':h=='#/challenges'?'chal':'home';
+  const h=location.hash,m=h.match(/^#\/lab\/(.+)/),page=m||h=='#/scratch'||h=='#/analyze'||(h=='#/import'&&imported)?'lab':h=='#/challenges'?'chal':'home';
   home.hidden=page!='home';chal.hidden=page!='chal';labv.hidden=page!='lab';
-  $('nhome').classList.toggle('on',page=='home');$('nscratch').classList.toggle('on',h=='#/scratch');$('nchal').classList.toggle('on',page=='chal');
+  $('nhome').classList.toggle('on',page=='home');$('nscratch').classList.toggle('on',h=='#/scratch');$('nan').classList.toggle('on',h=='#/analyze');$('nchal').classList.toggle('on',page=='chal');
   if(m){const x=labs.find(l=>l.id==m[1]);x?openLab(x):location.hash='#/'}
   else if(h=='#/scratch')openLab(SCRATCH);
+  else if(h=='#/analyze'){openLab(ANALYZE);if(!anLoaded&&!DEMO){anLoaded=true;fetch('/api/preload',{headers:H}).then(r=>r.json()).then(p=>p&&p.ok&&p.fns.length&&afterAnalyze(p,true)).catch(()=>{})}}
   else if(h=='#/import'&&imported){openLab(imported);show(imported.events,'(imported capture)');setStatus('ok','Imported capture · '+imported.events.length+' events. Edit the code and Run to re-trace it.')}
   else{cur=null;if(page=='chal')renderChal();renderGroups()}
 }

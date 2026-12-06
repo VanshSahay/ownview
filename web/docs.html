@@ -33,7 +33,7 @@ h1,h2{font-family:"Geist Pixel",var(--sans);font-weight:400;letter-spacing:-.02e
 </style>
 <header><a class=logo href="/">own<b>view</b></a><span class=sp></span><a class=btn href="/">Home</a><a class="btn primary lablink" href="/lab">Open lab ↗</a></header>
 <div class=layout>
-<nav class=toc><b>On this page</b><a href="#start">Quick start</a><a href="#tracer">The tracer API</a><a href="#lab">Using the lab</a><a href="#labs">Writing a lab</a><a href="#capture">Capture format</a><a href="#security">Security</a><a href="#limits">Limits</a><a href="#trouble">Troubleshooting</a></nav>
+<nav class=toc><b>On this page</b><a href="#start">Quick start</a><a href="#analyze">Analyze any code</a><a href="#tracer">The tracer API</a><a href="#lab">Using the lab</a><a href="#labs">Writing a lab</a><a href="#capture">Capture format</a><a href="#security">Security</a><a href="#limits">Limits</a><a href="#trouble">Troubleshooting</a></nav>
 <main>
 <h1>Documentation</h1>
 <p>ownview compiles small Rust programs on your machine and records every create, move, borrow and drop, so you can step through them on a timeline.</p>
@@ -51,6 +51,21 @@ h1,h2{font-family:"Geist Pixel",var(--sans);font-weight:400;letter-spacing:-.02e
 </ul>
 <p>The first start compiles the tracer once with your own <code>rustc</code> and caches it in your temp folder.</p>
 <div class=note>The hosted or exported site is <b>replay mode</b>: every lab and its recorded trace works, plus import and export. Editing and running new code needs the local runner.</div>
+
+<h2 id=analyze>Analyze any code</h2>
+<p>You do not have to rewrite anything. <code>ownview analyze</code> compiles ordinary Rust and reads the borrow checker's own data (MIR and NLL facts) to list every move, borrow and drop, with the line where each borrow really ends.</p>
+<pre><code><span class=k>ownview</span> analyze src/main.rs          <span class=c># one file</span>
+<span class=k>ownview</span> analyze .                    <span class=c># a Cargo project</span>
+<span class=k>ownview</span> analyze . --bin myapp        <span class=c># extra args go to cargo rustc</span>
+<span class=k>ownview</span> analyze . --json             <span class=c># print the result and exit</span></code></pre>
+<p>The lab opens on the <b>Analyze any code</b> page with a function picker. You can also paste code into that page and press Run.</p>
+<ul>
+<li><b>Static, not a run.</b> It shows what the compiler decided, not values. Each function follows one path: loops run once, and <code>if</code>/<code>else</code> follows the branch that reaches the end of the function.</li>
+<li><b>Only named locals.</b> Temporaries are hidden. References are not owners, so <code>let r = &amp;s</code> shows as a borrow of <code>s</code>.</li>
+<li><b>Moves into calls</b> show as <code>moved into f()</code>, and <code>return</code> shows as returned to the caller.</li>
+<li><b>Unstable compiler output.</b> It uses rustc's unstable <code>-Z</code> dump flags through <code>RUSTC_BOOTSTRAP=1</code> on your stable toolchain. It is tested on 1.99; other versions may change the format.</li>
+<li><b>Cargo projects run build scripts.</b> Analyzing a project compiles it, which runs its <code>build.rs</code> and procedural macros. Only analyze code you trust.</li>
+</ul>
 
 <h2 id=tracer>The tracer API</h2>
 <p>Wrap your program in <code>ownview::run</code> and create values with <code>Own::new</code>. Every method returns real Rust types, so the borrow checker applies exactly as usual.</p>
