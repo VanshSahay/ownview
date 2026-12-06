@@ -56,6 +56,10 @@ button:disabled{opacity:.5;cursor:default}.sm{padding:3px 9px!important;font-siz
 .row{display:flex;align-items:center;gap:10px;padding:11px 0;cursor:pointer;border-bottom:1px solid #f1ece7}
 .row:hover{color:var(--accent)}.row .go{margin-left:auto;color:var(--muted)}.row small{color:var(--muted);font:11px var(--mono)}
 .row svg{width:15px;height:15px;stroke:var(--accent);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.cc{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card);cursor:pointer;transition:transform .12s,box-shadow .12s}
+.cc:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.07)}.cc.done{background:var(--ok-soft);border-color:#cfe9d6}
+.cc b{font:600 14px var(--sans)}.cc small{font:11px var(--mono);color:var(--bad)}.cc.done small{color:var(--ok)}.cc span{font-size:13px;color:#555}
 .hint{color:var(--muted);font-size:12px;margin-top:28px}
 #labv{display:flex;flex-direction:column;gap:12px;max-width:1500px;margin:0 auto;padding:0 4px}
 .lhead{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:4px 4px 0 4px}
@@ -120,6 +124,9 @@ li.on{color:var(--ink);font-weight:600}li{cursor:pointer}li:hover{color:var(--in
     <a class="nav on" id=nhome href="#/"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Home</a>
     <div class=lbl>Workspace</div>
     <a class=nav id=nscratch href="#/scratch"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>Scratch experiment</a>
+    <a class=nav id=nchal href="#/challenges"><svg viewBox="0 0 24 24"><path d="M12 3l9 4.5v9L12 21l-9-4.5v-9L12 3zM12 12l9-4.5M12 12v9M12 12L3 7.5"/></svg>Challenges<span class=cnt id=ccnt>0</span></a>
+    <button class=nav id=nimp style="width:100%;border:0;background:none;font:500 14px var(--sans);text-align:left"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 15v5h16v-5"/></svg>Import artifact</button>
+    <input type=file id=file accept=".json,application/json" hidden>
     <div class=lbl>Patterns<span class=cnt id=cnt>0</span></div>
     <div id=groups></div>
   </div>
@@ -131,18 +138,29 @@ li.on{color:var(--ink);font-weight:600}li{cursor:pointer}li:hover{color:var(--in
     <div class=logo2>own<b>view</b></div>
     <h1>Understand how your Rust code runs.</h1>
     <p>Follow values as they are created, moved, borrowed, and dropped. Explore ownership patterns, fix real compiler errors, or trace your own code locally.</p>
-    <div class=btns><a class="btn primary" id=start href="#/lab/01-move">Start an experiment →</a><a class=btn href="#/scratch">Scratch experiment</a></div>
+    <div class=btns><a class="btn primary" id=start href="#/lab/01-move">Start an experiment →</a><a class=btn href="#/scratch">Scratch experiment</a><button class=btn id=imp2>Import a capture</button></div>
     <div class=banner><svg class=px viewBox="0 0 11 8" shape-rendering=crispEdges><path fill="#ce422b" d="M1 0h1v2H1zM9 0h1v2H9zM0 2h3v1H0zM8 2h3v1H8zM2 3h7v3H2zM1 4h1v2H1zM9 4h1v2H9zM3 6h1v2H3zM7 6h1v2H7z"/><path fill="#fff" d="M4 4h1v1H4zM6 4h1v1H6z"/></svg><span id=bantxt>Your code compiles with rustc on this machine and runs locally.</span><span class=pill><i class=dot id=dot2></i><span id=conn2>Runner connected</span></span></div>
     <div class=cols>
       <div><h3>Recent experiments</h3><div id=recent><p>Your runs will appear here after your first experiment.</p></div></div>
       <div><h3>Explore a pattern</h3><p>Open a lab, change its code, and run it to see the ownership timeline.</p><div id=explore></div></div>
     </div>
-    <p class=hint>Code is compiled by your local rustc. Nothing leaves this machine.</p>
+    <h3 style="margin:28px 0 8px;font:600 15px var(--sans)">Use your own code</h3>
+    <p style="color:#555;margin:0 0 8px">Write anything with Own in a scratch experiment, or open a capture you exported earlier.</p>
+    <div class=btns style="margin:0"><a class=btn href="#/scratch">Scratch experiment</a><button class=btn id=imp3>Import a capture</button></div>
+    <p class=hint>Code is compiled by your local rustc. Imported captures are read in this browser only.</p>
+  </div>
+  <div class=page id=chal hidden>
+    <div class=logo2>own<b>view</b></div>
+    <h1>Challenges</h1>
+    <p>Each challenge is code the compiler rejects. Run it, read the error, fix it, and run again. A challenge is solved when your version compiles.</p>
+    <div class=prog style="max-width:360px;margin:0 0 6px"><i id=cbar></i></div>
+    <p id=ctext style="color:var(--muted);font:12px var(--mono)"></p>
+    <div class=cgrid id=cgrid></div>
   </div>
   <div id=labv hidden>
     <div class=lhead>
       <div style=flex:1;min-width:260px><h2><span id=title></span><span class=badge id=badge></span></h2><p id=about></p></div>
-      <button id=copy>Copy code</button><button id=reset>Reset</button><button id=run class=primary>▶ Run experiment</button>
+      <button id=copy>Copy code</button><button id=exp disabled>Export capture</button><button id=reset>Reset</button><button id=run class=primary>▶ Run experiment</button>
     </div>
     <div class=split>
       <section class=card>
@@ -171,11 +189,11 @@ const $=id=>document.getElementById(id),T=new URLSearchParams(location.search).g
 const store=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const done=new Set(store('ownview-done',[])),recent=store('ownview-recent',[]);
 const SCRATCH={id:'scratch',cat:'Workspace',title:'Scratch experiment',about:'Write anything with Own, borrow, borrow_mut, mv and dup. Press Run to trace it.',code:'use ownview::Own;\n\nfn main() {\n    ownview::run(|| {\n        let s = Own::new("s", String::from("hello"));\n        let t = s.mv("t");\n        println!("{}", *t.borrow());\n    });\n}\n'};
-let labs=[],cur,E=[],S=[],timer,curLine=0,errLines=new Set(),errCode='',pred=null,lastOk=null;
+let imported=null,labs=[],cur,E=[],S=[],timer,curLine=0,errLines=new Set(),errCode='',pred=null,lastOk=null;
 const isBad=x=>x.cat=='Compiler errors';
 const KW=/^(as|break|const|continue|crate|else|enum|extern|false|fn|for|if|impl|in|let|loop|match|mod|move|mut|pub|ref|return|self|Self|static|struct|super|trait|true|type|unsafe|use|where|while)$/;
 const RX=/(\/\/.*)|("(?:\\.|[^"\\])*")|('[a-zA-Z_]\w*\b(?!'))|(\b\d[\d_]*(?:\.\d+)?\b)|(\b[A-Za-z_]\w*!)|(\b[A-Za-z_]\w*\b)/g;
-const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const hlLine=t=>{let o='',i=0;for(const m of t.matchAll(RX)){o+=esc(t.slice(i,m.index));const[x,c,s,lt,n,mac,id]=m;const k=c?'c':s?'s':lt?'l':n?'n':mac?'m':KW.test(id)?'k':/^[A-Z]/.test(id)?'t':t[m.index+x.length]=='('?'f':'';o+=k?`<span class=${k}>${esc(x)}</span>`:esc(x);i=m.index+x.length}return o+esc(t.slice(i))};
 const lineCls=n=>(errLines.has(n)?' err':'')+(n==curLine?' cur':'');
 function paint(){
@@ -185,7 +203,7 @@ function paint(){
   code.style.height=Math.max(L.length*21+28+16,300)+'px';
   hl.scrollLeft=code.scrollLeft;
 }
-const say=([k,a,b])=>({create:b?`<em>${a}</em> created (${b})`:`<em>${a}</em> created and owns its value`,move:`<em>${a}</em> moved into <em>${b}</em>; ${a} can no longer be used`,borrow:`<em>${a}</em> borrowed ${b=='&'?'shared (&)':'mutably (&mut)'}`,release:`borrow of <em>${a}</em> (${b}) ended`,drop:`<em>${a}</em> dropped; its value is freed`}[k]);
+const say=([k,a,b])=>(a=esc(a),b=esc(b),{create:b?`<em>${a}</em> created (${b})`:`<em>${a}</em> created and owns its value`,move:`<em>${a}</em> moved into <em>${b}</em>; ${a} can no longer be used`,borrow:`<em>${a}</em> borrowed ${b=='&'?'shared (&)':'mutably (&mut)'}`,release:`borrow of <em>${a}</em> (${b}) ended`,drop:`<em>${a}</em> dropped; its value is freed`}[k]);
 const plain=e=>say(e).replace(/<[^>]+>/g,'');
 function build(){
   const v={},order=[];S=[];
@@ -209,7 +227,7 @@ function show(ev,msg,bad){
   s.max=E.length;s.value=E.length;l.innerHTML='';stop();
   E.forEach((e,i)=>{const li=document.createElement('li');li.innerHTML=say(e)+` <span style=opacity:.5>· line ${e[3]}</span>`;li.onclick=()=>{stop();tab('pt');s.value=i+1;draw()};l.append(li)});
   const order=build();
-  tl.innerHTML=E.length?order.map(n=>`<div class=trow><span class=nm title=${n}>${n}</span><div class=lane>${E.map((e,i)=>{const o=S[i].find(x=>x.n==n);return`<div class="cell ${o?cls(o):'none'}" data-i=${i} title="${i+1}. ${plain(e)}"></div>`}).join('')}</div></div>`).join(''):EMPTY;
+  tl.innerHTML=E.length?order.map(n=>`<div class=trow><span class=nm title="${esc(n)}">${esc(n)}</span><div class=lane>${E.map((e,i)=>{const o=S[i].find(x=>x.n==n);return`<div class="cell ${o?cls(o):'none'}" data-i=${i} title="${i+1}. ${plain(e)}"></div>`}).join('')}</div></div>`).join(''):EMPTY;
   if(!E.length&&$('cap'))$('cap').onclick=go;
   draw();
 }
@@ -220,8 +238,8 @@ function draw(){
   if(n)document.querySelectorAll(`.cell[data-i="${n-1}"]`).forEach(c=>c.classList.add('now'));
   [...l.children].forEach((e,i)=>e.className=i==n-1?'on':'');
   now.innerHTML=n?`<span class=tag>step ${n}/${E.length} · line ${E[n-1][3]}</span>&nbsp; ${say(E[n-1])}`:E.length?'<span class=tag>Press play or drag the slider.</span>':'';
-  owners.innerHTML=n?S[n-1].map(o=>`<div class=chip><b>${o.n}</b>${o.st}${o.sh?` · &amp;×${o.sh}`:''}${o.mu?' · &amp;mut':''}</div>`).join(''):'<div class=tag>Nothing recorded yet.</div>';
-  pos.textContent=E.length?`${n}/${E.length}`:'';
+  owners.innerHTML=n?S[n-1].map(o=>`<div class=chip><b>${esc(o.n)}</b>${o.st}${o.sh?` · &amp;×${o.sh}`:''}${o.mu?' · &amp;mut':''}</div>`).join(''):'<div class=tag>Nothing recorded yet.</div>';
+  pos.textContent=E.length?`${n}/${E.length}`:'';exp.disabled=!E.length;
   curLine=n?E[n-1][3]:0;paint();
   if(curLine)gut.children[curLine-1]?.scrollIntoView({block:'nearest',behavior:'smooth'});
 }
@@ -243,7 +261,7 @@ function renderPredict(){
 predict.onclick=e=>{const v=e.target.dataset?.v;if(v==null||lastOk!==null)return;pred=v=='true';renderPredict()};
 function openLab(x){
   cur=x;stop();errLines=new Set();errCode='';pred=null;lastOk=null;
-  title.textContent=x.title;about.textContent=x.about;code.value=localStorage.getItem(key())??x.code;
+  title.textContent=x.title;about.textContent=x.about;code.value=x.id=='import'?x.code:localStorage.getItem(key())??x.code;
   const bad=isBad(x);badge.hidden=x.id=='scratch';badge.textContent=bad?'fix the compile error':'trace it';badge.className='badge '+(bad?'bad':'ok');
   show([],'');tab('pt');renderPredict();renderGroups();
   setStatus('',bad?'This one does not compile yet. Run it, read the error, then fix it.':'Press Run to trace it.');
@@ -281,7 +299,7 @@ function renderGroups(){
     const ls=labs.filter(x=>x.cat==c),d=ls.filter(x=>done.has(x.id)).length;
     return`<details data-c="${c}" ${open.has(c)||ls.includes(cur)||(!open.size&&c==cats[0])?'open':''}><summary>${IC}${c}<span class=ch>${d}/${ls.length}<i>›</i></span></summary>${ls.map(x=>`<a class="lab${x===cur?' on':''}${done.has(x.id)?' done':''}" href="#/lab/${x.id}">${x.title}<span class=tick>✓</span></a>`).join('')}</details>`;
   }).join('');
-  cnt.textContent=labs.length;bar.style.width=(labs.length?100*done.size/labs.length:0)+'%';
+  cnt.textContent=labs.length;ccnt.textContent=labs.filter(x=>isBad(x)&&done.has(x.id)).length+'/'+labs.filter(isBad).length;bar.style.width=(labs.length?100*done.size/labs.length:0)+'%';
 }
 function renderHome(){
   explore.innerHTML=labs.slice(0,4).map(x=>`<a class=row href="#/lab/${x.id}">${IC}${x.title}<span class=go>›</span></a>`).join('');
@@ -289,12 +307,36 @@ function renderHome(){
 }
 const recentEl=$('recent');
 function route(){
-  const h=location.hash,m=h.match(/^#\/lab\/(.+)/),isHome=!m&&h!='#/scratch';
-  home.hidden=!isHome;labv.hidden=isHome;
-  $('nhome').classList.toggle('on',isHome);$('nscratch').classList.toggle('on',h=='#/scratch');
+  const h=location.hash,m=h.match(/^#\/lab\/(.+)/),page=m||h=='#/scratch'||(h=='#/import'&&imported)?'lab':h=='#/challenges'?'chal':'home';
+  home.hidden=page!='home';chal.hidden=page!='chal';labv.hidden=page!='lab';
+  $('nhome').classList.toggle('on',page=='home');$('nscratch').classList.toggle('on',h=='#/scratch');$('nchal').classList.toggle('on',page=='chal');
   if(m){const x=labs.find(l=>l.id==m[1]);x?openLab(x):location.hash='#/'}
   else if(h=='#/scratch')openLab(SCRATCH);
-  else{cur=null;renderGroups()}
+  else if(h=='#/import'&&imported){openLab(imported);show(imported.events,'(imported capture)');setStatus('ok','Imported capture · '+imported.events.length+' events. Edit the code and Run to re-trace it.')}
+  else{cur=null;if(page=='chal')renderChal();renderGroups()}
+}
+const KINDS=new Set(['create','move','borrow','release','drop']);
+function parseCapture(t){
+  const d=JSON.parse(t),ev=Array.isArray(d)?d:d.events;
+  if(!Array.isArray(ev)||ev.length>5000||!ev.every(e=>Array.isArray(e)&&KINDS.has(e[0])&&typeof e[1]=='string'&&typeof e[2]=='string'&&Number.isInteger(e[3])))throw new Error('not an ownview capture');
+  return{id:'import',cat:'Workspace',title:'Imported: '+(typeof d.title=='string'?d.title.slice(0,80):'capture'),about:'An imported capture. The timeline is read-only until you run the code yourself.',code:typeof d.code=='string'?d.code.slice(0,20000):SCRATCH.code,events:ev.map(e=>e.slice(0,4))};
+}
+function pickFile(){$('file').value='';$('file').click()}
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{if(f.size>1e6)throw new Error('file is larger than 1 MB');imported=parseCapture(await f.text());location.hash=='#/import'?route():location.hash='#/import'}
+  catch(err){alert('Could not import: '+err.message)}
+};
+['nimp','imp2','imp3'].forEach(i=>$(i).onclick=pickFile);
+exp.onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({ownview:1,title:cur.title,code:code.value,events:E},null,1)],{type:'application/json'}));
+  a.download=cur.id+'.ownview.json';a.click();URL.revokeObjectURL(a.href);
+};
+function renderChal(){
+  const cs=labs.filter(isBad),d=cs.filter(x=>done.has(x.id)).length;
+  cbar.style.width=(cs.length?100*d/cs.length:0)+'%';ctext.textContent=d+' / '+cs.length+' solved';
+  cgrid.innerHTML=cs.map(x=>`<a class="cc${done.has(x.id)?' done':''}" href="#/lab/${x.id}"><small>${done.has(x.id)?'✓ solved':(x.title.match(/\((E\d+)\)/)||[,'compile error'])[1]}</small><b>${esc(x.title.replace(/ \(E\d+\)/,''))}</b><span>${esc(x.about.split('. ')[0])}.</span></a>`).join('');
 }
 s.oninput=()=>{stop();draw()};run.onclick=go;
 reset.onclick=()=>{localStorage.removeItem(key());openLab(cur)};
@@ -304,7 +346,7 @@ speed.onchange=()=>{if(timer){stop();toggle()}};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>tab(b.dataset.p));
 collapse.onclick=()=>app.classList.add('min');menu.onclick=()=>app.classList.remove('min');
 code.oninput=()=>{
-  code.value==cur.code?localStorage.removeItem(key()):localStorage.setItem(key(),code.value);
+  if(cur.id!='import')code.value==cur.code?localStorage.removeItem(key()):localStorage.setItem(key(),code.value);
   curLine=0;errLines=new Set();lastOk=null;renderPredict();paint();
   setStatus('','edited · press Run to re-trace');
 };
