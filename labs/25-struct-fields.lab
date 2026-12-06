@@ -1,0 +1,18 @@
+Scopes & drops|Struct fields drop in order
+A struct has no drop event of its own here, but its fields drop in declaration order.
+---
+use ownview::Own;
+
+struct Pair {
+    first: Own<i32>,
+    second: Own<i32>,
+}
+
+fn main() {
+    ownview::run(|| {
+        let _p = Pair {
+            first: Own::new("first", 1),
+            second: Own::new("second", 2),
+        };
+    });
+}

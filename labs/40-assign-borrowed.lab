@@ -1,0 +1,13 @@
+Compiler errors|Assign while borrowed (E0506)
+Replacing s would drop the value a is pointing at. Finish with a and drop(a) first.
+---
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        let mut s = Own::new("s", String::from("a"));
+        let a = s.borrow();
+        s = Own::new("s2", String::from("b"));
+        println!("{}", *a);
+    });
+}

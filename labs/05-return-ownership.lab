@@ -1,0 +1,17 @@
+Ownership|Return ownership from a function
+shout takes ownership and hands it back, so nothing is dropped inside it. The value keeps living in the caller.
+---
+use ownview::Own;
+
+fn shout(mut o: Own<String>) -> Own<String> {
+    o.borrow_mut().push('!');
+    o
+}
+
+fn main() {
+    ownview::run(|| {
+        let s = Own::new("s", String::from("hi"));
+        let s = shout(s);
+        println!("{}", *s.borrow());
+    });
+}

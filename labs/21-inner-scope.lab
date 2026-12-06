@@ -1,0 +1,15 @@
+Scopes & drops|Inner scopes drop early
+inner is dropped at the closing brace of its block, before outer.
+---
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        let outer = Own::new("outer", 1);
+        {
+            let inner = Own::new("inner", 2);
+            println!("{}", *inner.borrow());
+        }
+        println!("{}", *outer.borrow());
+    });
+}

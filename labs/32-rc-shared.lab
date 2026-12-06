@@ -1,0 +1,15 @@
+Shared ownership|Rc: several owners
+Rc::clone adds an owner without copying. The value is freed only when the last owner is dropped.
+---
+use ownview::Own;
+use std::rc::Rc;
+
+fn main() {
+    ownview::run(|| {
+        let a = Rc::new(Own::new("shared", String::from("hi")));
+        let b = Rc::clone(&a);
+        println!("owners: {}", Rc::strong_count(&a));
+        drop(a);
+        println!("still alive: {}", *b.borrow());
+    });
+}

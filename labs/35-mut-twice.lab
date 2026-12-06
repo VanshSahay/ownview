@@ -1,5 +1,5 @@
 Compiler errors|Two mutable borrows (E0499)
-Only one &mut may be alive at a time. Make a's last use come before b is created.
+Only one &mut may be alive at a time. Use a, then drop(a), before you create b.
 ---
 use ownview::Own;
 

@@ -1,0 +1,13 @@
+Lifetimes|The static lifetime
+A string literal is &'static str: it lives for the whole program. The Own around it still drops normally.
+---
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        let s = Own::new("s", "hello");
+        let n = s.borrow().len();
+        let t = s.mv("t");
+        println!("{n} {}", *t.borrow());
+    });
+}

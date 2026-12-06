@@ -1,0 +1,16 @@
+Borrowing|Borrow into a function
+show takes &Own, so the caller keeps ownership and can call it again.
+---
+use ownview::Own;
+
+fn show(o: &Own<String>) {
+    println!("{}", *o.borrow());
+}
+
+fn main() {
+    ownview::run(|| {
+        let s = Own::new("s", String::from("hi"));
+        show(&s);
+        show(&s);
+    });
+}

@@ -1,0 +1,12 @@
+Ownership|Shadowing does not drop
+A new let with the same name hides the old value but does not drop it. Both live until the end of scope.
+---
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        let s = Own::new("first", String::from("a"));
+        let s = Own::new("second", String::from("b"));
+        println!("{}", *s.borrow());
+    });
+}

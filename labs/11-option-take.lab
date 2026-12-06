@@ -1,0 +1,13 @@
+Ownership|Option::take moves a value out
+take swaps the Option for None and hands you the value. The slot is empty afterwards.
+---
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        let mut slot = Some(Own::new("s", String::from("hi")));
+        let taken = slot.take().unwrap().mv("taken");
+        println!("{}", *taken.borrow());
+        println!("slot is empty: {}", slot.is_none());
+    });
+}

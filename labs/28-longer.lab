@@ -1,0 +1,21 @@
+Lifetimes|One lifetime for two inputs
+The result of longer can borrow from either input, so both inputs must outlive it. That is what 'a says.
+---
+use ownview::Own;
+
+fn longer<'a>(a: &'a Own<String>, b: &'a Own<String>) -> ownview::Shared<'a, String> {
+    if a.borrow().len() >= b.borrow().len() {
+        a.borrow()
+    } else {
+        b.borrow()
+    }
+}
+
+fn main() {
+    ownview::run(|| {
+        let a = Own::new("a", "hello".to_string());
+        let b = Own::new("b", "hi".to_string());
+        let g = longer(&a, &b);
+        println!("{}", *g);
+    });
+}

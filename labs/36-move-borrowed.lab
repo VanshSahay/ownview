@@ -1,5 +1,5 @@
 Compiler errors|Move while borrowed (E0505)
-You cannot move s while a borrow of it is still used later. End the borrow first.
+You cannot move s while a borrow of it is still used later. Print a, then drop(a), then move.
 ---
 use ownview::Own;
 

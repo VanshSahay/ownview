@@ -1,0 +1,13 @@
+Borrowing|Mutable borrows in sequence
+Two &mut borrows are fine when they do not overlap. Each one ends before the next begins.
+---
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        let mut s = Own::new("s", String::from("hi"));
+        s.borrow_mut().push('a');
+        s.borrow_mut().push('b');
+        println!("{}", *s.borrow());
+    });
+}

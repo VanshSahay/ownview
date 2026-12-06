@@ -1,5 +1,5 @@
 Compiler errors|Shared + mutable (E0502)
-a is still used after the mutation, so the shared borrow overlaps the &mut. Fix it by printing a before mutating, then run again.
+a is used after the mutation, so the shared borrow overlaps the &mut. Print a first, then drop(a) before you mutate.
 ---
 use ownview::Own;
 

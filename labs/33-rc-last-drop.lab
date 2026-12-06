@@ -1,0 +1,16 @@
+Shared ownership|Rc: the last owner frees it
+Dropping one Rc does nothing visible. Dropping the final one runs the drop of the inner value.
+---
+use ownview::Own;
+use std::rc::Rc;
+
+fn main() {
+    ownview::run(|| {
+        let a = Rc::new(Own::new("shared", 1));
+        let b = Rc::clone(&a);
+        drop(a);
+        println!("one owner left: {}", Rc::strong_count(&b));
+        drop(b);
+        println!("value dropped");
+    });
+}

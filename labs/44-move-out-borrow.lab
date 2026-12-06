@@ -1,0 +1,13 @@
+Compiler errors|Move out of a borrow (E0507)
+A borrow does not own the String, so you cannot move it out. Clone it, or borrow it again.
+---
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        let s = Own::new("s", String::from("hi"));
+        let a = s.borrow();
+        let owned: String = *a;
+        println!("{owned}");
+    });
+}

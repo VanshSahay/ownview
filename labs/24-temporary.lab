@@ -1,0 +1,13 @@
+Scopes & drops|Temporaries drop at the end of the statement
+The borrow in s.borrow().len() lives only until the semicolon, so the mutable borrow right after is fine.
+---
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        let mut s = Own::new("s", String::from("hi"));
+        let n = s.borrow().len();
+        s.borrow_mut().push('!');
+        println!("{n}");
+    });
+}

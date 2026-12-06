@@ -1,0 +1,12 @@
+Compiler errors|Closure may outlive the borrow (E0373)
+A spawned thread can outlive main, so it cannot borrow s. Add move to the closure.
+---
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        let s = Own::new("s", String::from("hi"));
+        let h = std::thread::spawn(|| println!("{}", *s.borrow()));
+        h.join().unwrap();
+    });
+}

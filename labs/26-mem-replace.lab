@@ -1,0 +1,12 @@
+Scopes & drops|Replace a value in place
+mem::replace puts a new value in the slot and hands back the old one, which you now own.
+---
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        let mut slot = Own::new("old", String::from("a"));
+        let old = std::mem::replace(&mut slot, Own::new("new", String::from("b")));
+        println!("{} {}", *old.borrow(), *slot.borrow());
+    });
+}

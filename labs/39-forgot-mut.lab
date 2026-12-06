@@ -1,0 +1,12 @@
+Compiler errors|Borrow mutably without mut (E0596)
+borrow_mut needs &mut self, so the variable has to be declared mut.
+---
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        let s = Own::new("s", String::from("hi"));
+        s.borrow_mut().push('!');
+        println!("{}", *s.borrow());
+    });
+}

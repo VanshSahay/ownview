@@ -1,0 +1,16 @@
+Compiler errors|Return a borrow of a local (E0515)
+make cannot hand out a borrow of s because s is dropped when make returns. Return the owner instead.
+---
+use ownview::Own;
+
+fn make<'a>() -> ownview::Shared<'a, String> {
+    let s = Own::new("s", String::from("hi"));
+    s.borrow()
+}
+
+fn main() {
+    ownview::run(|| {
+        let g = make();
+        println!("{}", *g);
+    });
+}

@@ -1,0 +1,13 @@
+Borrowing|Borrow in a loop
+Each iteration takes and releases its own temporary borrow.
+---
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        let s = Own::new("s", String::from("hi"));
+        for i in 0..3 {
+            println!("{i}: {}", *s.borrow());
+        }
+    });
+}

@@ -1,0 +1,13 @@
+Ownership|A chain of moves
+Each move leaves the old name unusable. Only the last owner, c, is still alive at the end.
+---
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        let a = Own::new("a", String::from("hi"));
+        let b = a.mv("b");
+        let c = b.mv("c");
+        println!("{}", *c.borrow());
+    });
+}

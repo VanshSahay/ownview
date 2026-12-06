@@ -1,0 +1,13 @@
+Ownership|A move closure owns its captures
+The closure takes ownership of s. s is dropped when the closure is dropped, not after the first call.
+---
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        let s = Own::new("s", String::from("hi"));
+        let show = move || println!("{}", *s.borrow());
+        show();
+        show();
+    });
+}

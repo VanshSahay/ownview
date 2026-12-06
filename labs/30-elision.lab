@@ -1,0 +1,16 @@
+Lifetimes|Lifetime elision
+With one input reference the compiler infers the output lifetime, so first needs no annotation.
+---
+use ownview::Own;
+
+fn first(o: &Own<String>) -> ownview::Shared<String> {
+    o.borrow()
+}
+
+fn main() {
+    ownview::run(|| {
+        let s = Own::new("s", String::from("hi"));
+        let g = first(&s);
+        println!("{}", *g);
+    });
+}

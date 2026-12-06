@@ -1,0 +1,12 @@
+Scopes & drops|Drop early with drop()
+drop(s) moves s into the standard drop function, so it is freed right away.
+---
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        let s = Own::new("s", String::from("hi"));
+        drop(s);
+        println!("s is already gone");
+    });
+}

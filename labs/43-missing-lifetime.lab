@@ -1,0 +1,17 @@
+Compiler errors|Missing lifetime specifier (E0106)
+With two input references the compiler cannot tell which one the result borrows from. Name a lifetime: <'a> and &'a on the inputs and Shared<'a, String>.
+---
+use ownview::Own;
+
+fn pick(a: &Own<String>, b: &Own<String>) -> ownview::Shared<String> {
+    a.borrow()
+}
+
+fn main() {
+    ownview::run(|| {
+        let a = Own::new("a", String::from("x"));
+        let b = Own::new("b", String::from("y"));
+        let g = pick(&a, &b);
+        println!("{}", *g);
+    });
+}

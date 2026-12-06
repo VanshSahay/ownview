@@ -1,0 +1,13 @@
+Ownership|Moving in both branches
+The compiler tracks moves per branch. Moving s in either arm of an if is fine because s is not used afterwards.
+---
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        let s = Own::new("s", String::from("hi"));
+        let left = std::env::args().count() > 5;
+        let t = if left { s.mv("left") } else { s.mv("right") };
+        println!("{}", *t.borrow());
+    });
+}

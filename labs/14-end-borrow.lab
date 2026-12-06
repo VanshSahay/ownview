@@ -1,0 +1,15 @@
+Borrowing|End a borrow with drop()
+Real references end after their last use, but ownview tracks guards that live until dropped. Call drop(a) to end a borrow early.
+---
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        let mut s = Own::new("s", String::from("hi"));
+        let a = s.borrow();
+        println!("{}", *a);
+        drop(a);
+        s.borrow_mut().push('!');
+        println!("{}", *s.borrow());
+    });
+}

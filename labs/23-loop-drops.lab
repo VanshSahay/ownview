@@ -1,0 +1,13 @@
+Scopes & drops|Drops inside a loop
+Every iteration creates a fresh value and drops it before the next one starts.
+---
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        for i in 0..3 {
+            let t = Own::new(&format!("t{i}"), i);
+            println!("{}", *t.borrow());
+        }
+    });
+}

@@ -1,0 +1,17 @@
+Compiler errors|Moved in a previous iteration (E0382)
+eat takes ownership, so the second loop iteration has nothing left to give. Pass a dup each time.
+---
+use ownview::Own;
+
+fn eat(o: Own<String>) {
+    println!("{}", *o.borrow());
+}
+
+fn main() {
+    ownview::run(|| {
+        let s = Own::new("s", String::from("hi"));
+        for _ in 0..2 {
+            eat(s);
+        }
+    });
+}

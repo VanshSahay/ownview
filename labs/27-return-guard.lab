@@ -1,0 +1,16 @@
+Lifetimes|Return a borrow from a function
+peek returns a guard tied to the lifetime of its argument. The borrow lasts as long as g does.
+---
+use ownview::Own;
+
+fn peek<'a>(o: &'a Own<String>) -> ownview::Shared<'a, String> {
+    o.borrow()
+}
+
+fn main() {
+    ownview::run(|| {
+        let s = Own::new("s", String::from("hi"));
+        let g = peek(&s);
+        println!("{}", *g);
+    });
+}

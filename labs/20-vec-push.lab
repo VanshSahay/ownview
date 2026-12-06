@@ -1,0 +1,12 @@
+Borrowing|Mutate through a borrow
+borrow_mut gives exclusive access, so pushing onto the Vec is allowed.
+---
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        let mut v = Own::new("v", vec![1, 2]);
+        v.borrow_mut().push(3);
+        println!("{:?}", *v.borrow());
+    });
+}

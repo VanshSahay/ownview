@@ -1,0 +1,16 @@
+Lifetimes|A struct that holds a borrow
+View keeps a guard for as long as it lives, so s cannot be moved or mutated while v exists.
+---
+use ownview::Own;
+
+struct View<'a> {
+    text: ownview::Shared<'a, String>,
+}
+
+fn main() {
+    ownview::run(|| {
+        let s = Own::new("s", String::from("hi"));
+        let v = View { text: s.borrow() };
+        println!("{}", *v.text);
+    });
+}

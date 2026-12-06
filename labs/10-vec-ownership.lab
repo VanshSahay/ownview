@@ -1,0 +1,14 @@
+Ownership|A Vec owns its elements
+Pushing moves each value into the Vec. When the Vec drops, it drops its elements in order.
+---
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        let mut v = Vec::new();
+        v.push(Own::new("a", 1));
+        v.push(Own::new("b", 2));
+        v.push(Own::new("c", 3));
+        println!("{} owners", v.len());
+    });
+}

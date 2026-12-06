@@ -1,0 +1,17 @@
+Borrowing|Mutably borrow into a function
+shout takes &mut Own. The mutable borrow ends when the call returns.
+---
+use ownview::Own;
+
+fn shout(o: &mut Own<String>) {
+    o.borrow_mut().push('!');
+}
+
+fn main() {
+    ownview::run(|| {
+        let mut s = Own::new("s", String::from("hi"));
+        shout(&mut s);
+        shout(&mut s);
+        println!("{}", *s.borrow());
+    });
+}

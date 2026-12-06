@@ -1,0 +1,13 @@
+Borrowing|Clone while borrowed
+dup only needs &self, so you can copy a value while a shared borrow is alive.
+---
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        let a = Own::new("a", String::from("hi"));
+        let r = a.borrow();
+        let b = a.dup("b");
+        println!("{} {}", *r, *b.borrow());
+    });
+}

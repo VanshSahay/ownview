@@ -1,0 +1,12 @@
+Compiler errors|Assign twice to an immutable (E0384)
+Variables are immutable by default. Add mut to reassign.
+---
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        let s = Own::new("s", String::from("a"));
+        s = Own::new("s2", String::from("b"));
+        println!("{}", *s.borrow());
+    });
+}

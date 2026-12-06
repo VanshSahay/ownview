@@ -1,0 +1,15 @@
+Compiler errors|Borrowed value does not live long enough (E0597)
+g outlives the block that owns s. Move the println inside the block, or declare s before it.
+---
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        let g;
+        {
+            let s = Own::new("s", String::from("hi"));
+            g = s.borrow();
+        }
+        println!("{}", *g);
+    });
+}
