@@ -41,6 +41,7 @@ fn respond(s: &mut TcpStream, token: &str) -> io::Result<()> {
     r.read_exact(&mut body)?;
     let (status, ct, out) = match (method.as_str(), path.as_str()) {
         ("GET", "/") => ("200 OK", "text/html", include_str!("../web/landing.html").to_string()),
+        ("GET", "/docs") => ("200 OK", "text/html", include_str!("../web/docs.html").to_string()),
         ("GET", "/lab") => ("200 OK", "text/html", include_str!("../web/lab.html").to_string()),
         ("GET", "/api/labs") if authed => ("200 OK", "application/json", labs::all()),
         ("POST", "/api/run") if authed => ("200 OK", "application/json", run::run(&String::from_utf8_lossy(&body))),
