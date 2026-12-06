@@ -1,0 +1,13 @@
+Compiler errors|Move while borrowed (E0505)
+You cannot move s while a borrow of it is still used later. End the borrow first.
+---
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        let s = Own::new("s", String::from("hi"));
+        let a = s.borrow();
+        let t = s.mv("t");
+        println!("{} {}", *a, *t.borrow());
+    });
+}

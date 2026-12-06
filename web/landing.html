@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<meta name=theme-color content="#fbf9f7">
+<title>Rust ownership laboratory · ownview</title>
+<meta name=description content="Run Rust examples locally and watch values move, borrow and drop on a timeline.">
+<link rel=icon href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23ce422b'/%3E%3Crect x='4' y='6' width='8' height='5' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{--paper:#fbf9f7;--card:#fff;--ink:#232323;--muted:#737373;--line:#e8e3de;--accent:#ce422b;--accent-hover:#b53a25;--accent-soft:#fdf0ed;--sel:#f6cfc6;--bad:#b91c1c;--bad-soft:#fef2f2;--ok:#15803d;--mono:ui-monospace,"JetBrains Mono",SFMono-Regular,Menlo,Consolas,monospace;--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.rail{position:fixed;top:0;bottom:0;width:22px;pointer-events:none;background:radial-gradient(circle at 0 11px,transparent 7px,#ddd5cd 7.6px,#ddd5cd 8.4px,transparent 9px) 0 0/22px 22px repeat-y}
+.rail.l{left:0}.rail.r{right:0;transform:scaleX(-1)}
+.wrap{max-width:1100px;margin:0 auto;border-inline:1px solid var(--line);background:var(--paper)}
+@media(max-width:1180px){.rail{display:none}}
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:12px 28px;border-bottom:1px solid var(--line);background:rgba(251,249,247,.82);backdrop-filter:blur(12px)}
+.logo{display:flex;align-items:center;gap:9px;font:600 20px var(--mono);letter-spacing:-.03em}.logo b{color:var(--accent)}
+.px{width:26px;height:26px;image-rendering:pixelated}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:8px;font:600 14px var(--sans);padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:transform .12s,box-shadow .12s,background .12s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 2px 6px rgba(206,66,43,.35)}.btn.primary:hover{background:var(--accent-hover)}
+section{padding:72px 56px;border-bottom:1px solid var(--line)}
+@media(max-width:760px){section{padding:48px 22px}header{padding:12px 16px}}
+.eyebrow{font:12px var(--mono);color:var(--muted);letter-spacing:.02em;margin-bottom:22px}
+h1{font:600 clamp(42px,6.2vw,68px)/1.05 var(--sans);letter-spacing:-.045em;margin:0 0 22px}
+h2{font:600 clamp(30px,4vw,42px)/1.15 var(--sans);letter-spacing:-.035em;margin:0 0 20px}
+mark{background:var(--sel);color:inherit;padding:0 .08em}
+.lead{color:#404040;max-width:46ch;margin:0 0 28px}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center;padding-block:64px}
+@media(max-width:860px){.hero{grid-template-columns:1fr}}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.crabbox{justify-self:center;text-align:center}
+.disc{width:min(360px,80vw);aspect-ratio:1;border-radius:50%;border:1px solid var(--line);background:radial-gradient(circle at 50% 40%,#fff,#f6f2ee);display:grid;place-items:center;cursor:pointer}
+.disc canvas{width:92%;height:auto}
+.mini{display:flex;gap:8px;justify-content:center;margin-top:14px}
+.mini button{border:0;background:none;color:var(--muted);cursor:pointer;font:13px var(--mono);padding:4px 8px;border-radius:6px}.mini button:hover{background:#f1ece7;color:var(--ink)}
+.frame{padding:10px;border-radius:18px;background:radial-gradient(circle,#e6b9af 1px,transparent 1.3px) 0 0/5px 5px,#fbeeea;border:1px solid #f0d0c8}
+.win{border-radius:12px;background:var(--card);border:1px solid var(--line);overflow:hidden;box-shadow:0 10px 40px rgba(60,20,10,.08)}
+.wbar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#efebe7;border-bottom:1px solid var(--line);font:12px var(--mono);color:var(--muted)}
+.wbar i{width:10px;height:10px;border-radius:50%;background:#d8d1ca}
+.demo{display:grid;grid-template-columns:1fr 1fr}
+@media(max-width:860px){.demo{grid-template-columns:1fr}}
+.code{font:13px/22px var(--mono);padding:14px 0;border-right:1px solid var(--line);white-space:pre;overflow:auto}
+.code div{padding:0 14px;height:22px}.code .cur{background:var(--accent-soft);box-shadow:inset 3px 0 var(--accent)}
+.code .g{display:inline-block;width:26px;color:#b8b0a8;user-select:none}
+.k{color:#ce422b;font-weight:600}.s{color:#2f7d32}.t{color:#0e7490}.f{color:#9a3412}.m{color:#8250df}
+.dtl{padding:16px}
+.trow{display:grid;grid-template-columns:34px 1fr;align-items:center;margin-bottom:6px}
+.trow b{font:600 12px var(--mono)}
+.lane{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px}
+.cell{height:28px;border-radius:4px;cursor:pointer;border:1px solid transparent}.cell.now{outline:2px solid var(--ink);outline-offset:1px}
+.none{background:transparent;border:1px dashed #ece6e0}.alive{background:#c9e4c5}.shared{background:#f4b183}.mut{background:#ce422b}.moved{background:#fde68a}.dropped{background:#f3eeea;border:1px dashed #d6cfc8}
+.say{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font:13px var(--mono);min-height:52px}.say em{font-style:normal;color:var(--accent);font-weight:600}.say small{color:var(--muted);display:block}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font:11px var(--mono);color:var(--muted)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px}
+@media(max-width:900px){.cards{grid-template-columns:1fr}}
+.fc{border-radius:16px;padding:24px;border:1px solid;display:flex;flex-direction:column;gap:6px}
+.fc.a{background:#fdf1ee;border-color:#f6d9d2}.fc.b{background:#fff7e6;border-color:#f7e3b5}.fc.c{background:#eff8ee;border-color:#d3ebd0}
+.fc svg{width:26px;height:26px;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fc.a svg{stroke:#ce422b}.fc.b svg{stroke:#b45309}.fc.c svg{stroke:#15803d}
+.fc h3{margin:6px 0 0;font:600 20px var(--sans);letter-spacing:-.02em}.fc p{margin:0 0 14px;color:#555;font-size:14px}
+.vis{margin-top:auto;background:var(--card);border:1px solid rgba(0,0,0,.06);border-radius:10px;padding:12px;font:12px var(--mono)}
+.vis .lane{margin-bottom:4px}.vis .cell{height:18px;cursor:default}
+.err{white-space:pre;overflow:auto;color:var(--bad)}.err .hit{background:var(--bad-soft);display:block;box-shadow:inset 3px 0 var(--bad);padding-left:6px}
+.pr{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.pr button{font:600 12px var(--sans);padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}.pr button:hover{border-color:var(--accent)}
+.pr button.pick{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+#verdict{font:600 12px var(--sans);min-height:34px}
+.setup{display:grid;grid-template-columns:.8fr 1.2fr;gap:48px;align-items:start}
+@media(max-width:860px){.setup{grid-template-columns:1fr}}
+.link{color:var(--accent);font-weight:600;font-size:14px}
+.tabs{display:flex;gap:18px;margin-bottom:10px;font:600 14px var(--sans)}
+.tabs button{border:0;border-bottom:2px solid transparent;background:none;padding:4px 0 8px;color:var(--muted);cursor:pointer;font:inherit}.tabs button.on{color:var(--accent);border-color:var(--accent)}
+.term{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.term .tb{display:flex;align-items:center;padding:8px 12px;background:#f5f2ee;border-bottom:1px solid var(--line);font:11px var(--mono);color:var(--muted)}
+.term button{margin-left:auto;font:600 12px var(--sans);padding:4px 10px;border-radius:7px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.term pre{margin:0;padding:16px;font:13.5px/1.85 var(--mono);overflow:auto}
+.note{font-size:14px;color:var(--muted);margin:10px 2px 0}.note code{font:13px var(--mono);background:#f1ece7;padding:1px 5px;border-radius:5px}
+.faq{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.faq h2{margin-bottom:24px;border-bottom:1px solid var(--line);padding-bottom:20px;width:100%}
+details{background:#f3efeb;border-radius:14px;padding:12px 18px;max-width:640px;width:fit-content;transition:background .15s}details:hover{background:#eee8e3}
+details[open]{width:100%}summary{cursor:pointer;font-weight:500;list-style:none}summary::-webkit-details-marker{display:none}
+details p{margin:10px 0 4px;color:#555;font-size:15px}
+footer{padding:64px 56px 28px}
+@media(max-width:760px){footer{padding:48px 22px 24px}}
+.fgrid{display:flex;gap:40px;justify-content:space-between;flex-wrap:wrap}
+.fgrid h3{font:600 28px/1.15 var(--sans);letter-spacing:-.03em;margin:0 0 10px}.fgrid p{margin:0;color:var(--muted);font-size:14px}
+.cols{display:flex;gap:56px;font-size:13px}.cols div{display:flex;flex-direction:column;gap:8px}.cols b{font:500 11px var(--mono);color:var(--muted);margin-bottom:4px}.cols a:hover{color:var(--accent)}
+#word{display:block;width:100%;max-width:900px;margin:40px auto 0;height:auto}
+.legal{display:flex;justify-content:space-between;margin-top:24px;font-size:12px;color:var(--muted);flex-wrap:wrap;gap:8px}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+</style>
+<div class="rail l"></div><div class="rail r"></div>
+<div class=wrap>
+<header>
+  <a class=logo href="/"><svg class=px viewBox="0 0 11 8" shape-rendering=crispEdges><path fill="#ce422b" d="M1 0h1v2H1zM9 0h1v2H9zM0 2h3v1H0zM8 2h3v1H8zM2 3h7v3H2zM1 4h1v2H1zM9 4h1v2H9zM3 6h1v2H3zM7 6h1v2H7z"/><path fill="#fff" d="M4 4h1v1H4zM6 4h1v1H6z"/></svg><span>own<b>view</b></span></a>
+  <span class=sp></span>
+  <a class=btn href="#setup">Run locally</a>
+  <a class="btn primary lablink" href="/lab">Open lab ↗</a>
+</header>
+
+<section class=hero>
+  <div>
+    <div class=eyebrow>Rust ownership and borrowing</div>
+    <h1>Rust <mark>ownership</mark>.<br>Made <mark>visible</mark>.</h1>
+    <p class=lead>Which borrow was still alive when the compiler said no? Run a Rust example, step through the timeline, and watch each value move, borrow and drop. You can also write your own.</p>
+    <div class=btns><a class="btn primary lablink" href="/lab">Open laboratory →</a><a class=btn href="#setup">&gt;_ Run locally</a></div>
+  </div>
+  <div class=crabbox>
+    <div class=disc id=disc title="Say hello to the crab"><canvas id=crab width=440 height=360></canvas></div>
+    <div class=mini><button id=pause>❚❚ pause</button></div>
+  </div>
+</section>
+
+<section id=inside>
+  <h2 class=rv>Inside the laboratory</h2>
+  <div class="frame rv">
+    <div class=win>
+      <div class=wbar><i></i><i></i><i></i><span style=margin-left:8px>ownview · Move transfers ownership</span></div>
+      <div class=demo>
+        <div class=code id=dcode></div>
+        <div class=dtl>
+          <div id=dtl></div>
+          <div class=legend><span><i class=alive></i>owns</span><span><i class=shared></i>&amp; borrowed</span><span><i class=moved></i>moved out</span><span><i class=dropped></i>dropped</span></div>
+          <div class=say id=dsay></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <h2 class=rv style="margin-top:72px;max-width:18em">See who owns it, what borrows it, and what the compiler says next.</h2>
+  <div class=cards>
+    <div class="fc a rv">
+      <svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+      <h3>Trace the owner</h3>
+      <p>Step through a run and see the moment a value moves, is borrowed, or is dropped.</p>
+      <div class=vis>
+        <div class=lane><div class="cell alive"></div><div class="cell moved"></div><div class="cell moved"></div><div class="cell moved"></div></div>
+        <div class=lane><div class="cell none"></div><div class="cell alive"></div><div class="cell shared"></div><div class="cell dropped"></div></div>
+        s → t · borrowed once
+      </div>
+    </div>
+    <div class="fc b rv">
+      <svg viewBox="0 0 24 24"><path d="M12 3l10 18H2L12 3zM12 10v5M12 18v.5"/></svg>
+      <h3>Read the borrow checker</h3>
+      <p>Run code that does not compile, jump to the offending line, then fix it yourself.</p>
+      <div class="vis err"><b>error[E0502]</b>: cannot borrow `s` as mutable
+<span class=hit>7 |   s.borrow_mut().push('!');</span>   ^^^^^^^^^^^^^^^ mutable borrow here</div>
+    </div>
+    <div class="fc c rv">
+      <svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>
+      <h3>Test your prediction</h3>
+      <p>Guess whether it compiles before you run it. Then see what the compiler thinks.</p>
+      <div class=vis>
+        <div style=margin-bottom:8px>let a = s.borrow();<br>s.borrow_mut().push('!');<br>println!("{}", *a);</div>
+        <div class=pr id=pr><button data-v=1>It compiles</button><button data-v=0>It won't compile</button></div>
+        <div id=verdict></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id=setup>
+  <div class=setup>
+    <div class=rv>
+      <div class=eyebrow>Local setup</div>
+      <h2>Capture your first run.</h2>
+      <p class=lead style=margin-bottom:20px>With Rust installed, run these commands to start the lab on your computer. Try <b>Move transfers ownership</b> first to see a value change hands.</p>
+      <a class="link lablink" href="/lab">Open the lab ↗</a>
+    </div>
+    <div class=rv>
+      <div class=tabs><button class=on data-c="0">Browser lab</button><button data-c="1">Custom port</button></div>
+      <div class=term>
+        <div class=tb>Shell<button id=copy>Copy</button></div>
+        <pre id=cmd></pre>
+      </div>
+      <p class=note>When the runner starts, open the URL it prints, like <code>127.0.0.1:7777/?t=…</code>.</p>
+    </div>
+  </div>
+</section>
+
+<section class=faq>
+  <h2 class=rv>Before you start</h2>
+  <details class=rv><summary>Does my code run in the browser?</summary><p>No. The page talks to a small runner on your machine. It compiles your code with your own <code>rustc</code> and runs it locally. Requests need a random token that is printed when the runner starts, and the runner only listens on 127.0.0.1.</p></details>
+  <details class=rv><summary>Can I use this with my own code?</summary><p>Yes, in the Scratch experiment. Wrap values with <code>Own::new("name", value)</code> and use <code>.borrow()</code>, <code>.borrow_mut()</code>, <code>.mv("new")</code> and <code>.dup("copy")</code>. They are real references, so rustc enforces the same rules as in normal Rust.</p></details>
+  <details class=rv><summary>What can I learn beyond ownership?</summary><p>Today the labs cover moves, shared and mutable borrows, clones, drop order and the four most common borrow-checker errors. Lifetimes, Rc and RefCell, and threads are the natural next labs. Each lab is a plain text file in the <code>labs/</code> folder.</p></details>
+</section>
+
+<footer>
+  <div class=fgrid>
+    <div class=rv><h3>Stay curious.<br>See what runs underneath.</h3><p>A small laboratory for big Rust questions.</p></div>
+    <div class=cols>
+      <div><b>Explore</b><a class=lablink href="/lab">Laboratory</a><a class=lablink href="/lab#/lab/02-shared">Borrowing</a><a class=lablink href="/lab#/lab/04-aliasing">Compiler errors</a></div>
+      <div><b>Build</b><a href="#setup">Run locally</a><a class=lablink href="/lab#/scratch">Scratch experiment</a></div>
+    </div>
+  </div>
+  <canvas id=word width=1800 height=420></canvas>
+  <div class=legal><span>© 2026 ownview · runs entirely on your machine</span><span>Crab drawn in code</span></div>
+</footer>
+</div>
+<script>
+const q=location.search;
+document.querySelectorAll('.lablink').forEach(a=>{const[p,h]=a.getAttribute('href').split('#');a.href=p+q+(h?'#'+h:'')});
+const hot=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+
+/* dithered crab */
+const cv=document.getElementById('crab'),cx=cv.getContext('2d'),W=44,H=36,P=10;
+const seg=(x,y,a,b,c,d,r)=>{const dx=c-a,dy=d-b,t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy)));return Math.hypot(x-a-t*dx,y-b-t*dy)<=r};
+const bay=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+let tt=0,paused=false,over=false;
+function mask(t){
+  const w=Math.sin(t)*2,g=Array.from({length:H},()=>new Uint8Array(W));
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const cl=(a,b)=>(x-a)**2+(y-b)**2<=24;
+    let on=((x-22)/12.5)**2+((y-21)/8.5)**2<=1||cl(7,12+w)||cl(37,12-w)||seg(x,y,13,19,7,12+w,1.3)||seg(x,y,31,19,37,12-w,1.3)||seg(x,y,18,15,17,9,1)||seg(x,y,26,15,27,9,1)||(x-17)**2+(y-8)**2<=5||(x-27)**2+(y-8)**2<=5;
+    for(let i=0;i<3;i++){const k=Math.sin(t*2+i)*1.2;on=on||seg(x,y,14+i*3,26,5+i*2,31+k,.9)||seg(x,y,30-i*3,26,39-i*2,31-k,.9)}
+    if(on&&((x-7)**2+(y-(12+w))**2<=24&&y<12+w-1&&Math.abs(x-8)<1.1||(x-37)**2+(y-(12-w))**2<=24&&y<12-w-1&&Math.abs(x-36)<1.1))on=false;
+    if(on&&((x-17)**2+(y-8)**2<=1.2||(x-27)**2+(y-8)**2<=1.2))on=false;
+    g[y][x]=on?1:0;
+  }
+  return g;
+}
+function drawCrab(){
+  const g=mask(tt);cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle=over?hot:'#232323';
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    if(!g[y][x])continue;
+    const edge=!g[y-1]?.[x]||!g[y+1]?.[x]||!g[y][x-1]||!g[y][x+1],sh=.25+.55*(y/H);
+    if(edge||sh*16>bay[y&3][x&3]){cx.beginPath();cx.arc(x*P+P/2,y*P+P/2,edge?4.4:3.6,0,7);cx.fill()}
+  }
+}
+drawCrab();
+let reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+setInterval(()=>{if(!paused&&!reduce){tt+=.35;drawCrab()}},110);
+const disc=document.getElementById('disc');
+disc.onmouseenter=()=>{over=true;drawCrab()};disc.onmouseleave=()=>{over=false;drawCrab()};
+disc.onclick=()=>{tt+=3;over=!over;drawCrab()};
+document.getElementById('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'▶ play':'❚❚ pause'};
+
+/* live demo */
+const code=[['use ownview::Own;'],[''],['fn main() {'],['    ownview::run(|| {'],['        let s = Own::new("s", String::from("hi"));',5],['        let t = s.mv("t");',6],['        println!("{}", *t.borrow());',7],['    });'],['}']];
+const hlx=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\b(use|fn|let)\b/g,'<span class=k>$1</span>').replace(/("[^"]*")/g,'<span class=s>$1</span>').replace(/\b(Own|String)\b/g,'<span class=t>$1</span>').replace(/\b(new|from|mv|borrow|run)(?=\()/g,'<span class=f>$1</span>').replace(/println!/g,'<span class=m>println!</span>');
+const ev=[['create','s','',5,'<em>s</em> created and owns its value'],['move','s','t',6,'<em>s</em> moved into <em>t</em>; s can no longer be used'],['borrow','t','&',7,'<em>t</em> borrowed shared (&amp;)'],['release','t','&',7,'borrow of <em>t</em> ended'],['drop','t','',6,'<em>t</em> dropped; its value is freed']];
+const lanes={s:['alive','moved','moved','moved','moved'],t:['none','alive','shared','alive','dropped']};
+let step=0,dt;
+function demo(){
+  document.getElementById('dcode').innerHTML=code.map(([t,n],i)=>`<div class="${n==ev[step][3]?'cur':''}"><span class=g>${i+1}</span>${hlx(t)||' '}</div>`).join('');
+  document.getElementById('dtl').innerHTML=Object.entries(lanes).map(([n,c])=>`<div class=trow><b>${n}</b><div class=lane>${c.map((k,i)=>`<div class="cell ${k}${i==step?' now':''}" data-i=${i}></div>`).join('')}</div></div>`).join('');
+  document.getElementById('dsay').innerHTML=`<small>step ${step+1}/5 · line ${ev[step][3]}</small>${ev[step][4]}`;
+}
+function tick(){step=(step+1)%5;demo()}
+demo();dt=setInterval(tick,1300);
+document.getElementById('dtl').onclick=e=>{const i=e.target.dataset?.i;if(i!=null){clearInterval(dt);step=+i;demo();dt=setInterval(tick,2600)}};
+
+/* prediction card */
+document.getElementById('pr').onclick=e=>{
+  const v=e.target.dataset?.v;if(v==null)return;
+  [...e.currentTarget.children].forEach(b=>b.classList.toggle('pick',b==e.target));
+  const vd=document.getElementById('verdict');
+  vd.style.color=v=='0'?'var(--ok)':'var(--bad)';
+  vd.textContent=v=='0'?"✓ Correct: E0502, a shared borrow is still used after the mutable one.":"✗ Not quite: E0502, a shared borrow is still alive.";
+};
+
+/* setup tabs + copy */
+const cmds=[['cd ownview','cargo run'],['cd ownview','cargo run -- 8080']];
+const cmd=document.getElementById('cmd');
+function setCmd(i){cmd.innerHTML=cmds[i].map(l=>{const[a,...r]=l.split(' ');return`<span class=k>${a}</span> ${r.join(' ')}`}).join('\n');cmd.dataset.i=i}
+setCmd(0);
+document.querySelector('.tabs').onclick=e=>{const c=e.target.dataset?.c;if(c==null)return;[...e.currentTarget.children].forEach(b=>b.classList.toggle('on',b==e.target));setCmd(+c)};
+document.getElementById('copy').onclick=e=>navigator.clipboard.writeText(cmds[cmd.dataset.i].join('\n')).then(()=>{e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy',1200)});
+
+/* dotted wordmark */
+(function(){
+  const c=document.getElementById('word'),x=c.getContext('2d'),o=document.createElement('canvas'),w=220,h=52;
+  o.width=w;o.height=h;const g=o.getContext('2d');
+  g.font='700 46px ui-monospace,Menlo,Consolas,monospace';g.textBaseline='alphabetic';
+  const a='own',b='view',aw=g.measureText(a).width,tw=aw+g.measureText(b).width,ox=(w-tw)/2;
+  g.fillText(a,ox,40);g.fillStyle='#f00';g.fillText(b,ox+aw,40);
+  const d=g.getImageData(0,0,w,h).data,s=c.width/w;c.height=s*h;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+    const k=(j*w+i)*4;if(d[k+3]<128)continue;
+    x.fillStyle=d[k]>200&&d[k+1]<80?hot:'#232323';
+    x.beginPath();x.arc(i*s+s/2,j*s+s/2,s*.4,0,7);x.fill();
+  }
+})();
+
+/* reveal on scroll */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+</script>

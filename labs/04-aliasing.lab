@@ -1,0 +1,13 @@
+Compiler errors|Shared + mutable (E0502)
+a is still used after the mutation, so the shared borrow overlaps the &mut. Fix it by printing a before mutating, then run again.
+---
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        let mut s = Own::new("s", String::from("hi"));
+        let a = s.borrow();
+        s.borrow_mut().push('!');
+        println!("{}", *a);
+    });
+}

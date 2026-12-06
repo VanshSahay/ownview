@@ -1,0 +1,13 @@
+Compiler errors|Use after move (E0382)
+s was moved into t, so borrowing s is an error. Use t instead, or dup s before moving.
+---
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        let s = Own::new("s", String::from("hi"));
+        let t = s.mv("t");
+        println!("{}", *s.borrow());
+        drop(t);
+    });
+}

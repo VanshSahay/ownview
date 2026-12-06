@@ -1,0 +1,12 @@
+Ownership|Move transfers ownership
+Moving s to t invalidates s. Only t drops the String, once, at the end of scope. Drag the slider to step through.
+---
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        let s = Own::new("s", String::from("hi"));
+        let t = s.mv("t");
+        println!("{}", *t.borrow());
+    });
+}

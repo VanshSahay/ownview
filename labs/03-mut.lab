@@ -1,0 +1,12 @@
+Borrowing|One mutable borrow
+A &mut borrow is exclusive and ends when the temporary is dropped at the end of the statement.
+---
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        let mut s = Own::new("s", String::from("hi"));
+        s.borrow_mut().push_str(" there");
+        println!("{}", *s.borrow());
+    });
+}

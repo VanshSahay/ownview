@@ -1,0 +1,13 @@
+Ownership|Clone instead of move
+dup makes an independent copy, so both owners stay alive and drop separately.
+---
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        let a = Own::new("a", String::from("hi"));
+        let mut b = a.dup("b");
+        b.borrow_mut().push('!');
+        println!("{} {}", *a.borrow(), *b.borrow());
+    });
+}

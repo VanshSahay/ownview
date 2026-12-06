@@ -1,0 +1,16 @@
+Ownership|Passing ownership into a function
+consume takes s by value, so s is dropped when consume returns, not in main.
+---
+use ownview::Own;
+
+fn consume(o: Own<String>) {
+    println!("{}", *o.borrow());
+}
+
+fn main() {
+    ownview::run(|| {
+        let s = Own::new("s", String::from("hi"));
+        consume(s);
+        println!("back in main");
+    });
+}

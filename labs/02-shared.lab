@@ -1,0 +1,13 @@
+Borrowing|Many shared borrows
+Any number of & borrows can be alive together. Watch the & counter reach 2.
+---
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        let s = Own::new("s", String::from("hi"));
+        let a = s.borrow();
+        let b = s.borrow();
+        println!("{} {}", *a, *b);
+    });
+}
