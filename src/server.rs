@@ -43,7 +43,7 @@ fn respond(s: &mut TcpStream, token: &str) -> io::Result<()> {
         ("GET", "/docs") => ("200 OK", "text/html; charset=utf-8", include_str!("../web/docs.html").into()),
         ("GET", "/lab") => ("200 OK", "text/html; charset=utf-8", include_str!("../web/lab.html").into()),
         ("GET", "/api/labs") if authed => ("200 OK", "application/json; charset=utf-8", labs::all().into()),
-        ("POST", "/api/run") if authed => ("200 OK", "application/json; charset=utf-8", run::run(&String::from_utf8_lossy(&body)).into()),
+        ("POST", "/api/run") if authed => ("200 OK", "application/json; charset=utf-8", run::run(&String::from_utf8_lossy(&body)).json().into()),
         ("GET", "/fonts/geist-pixel.woff2") => ("200 OK", "font/woff2", include_bytes!("../web/fonts/geist-pixel.woff2").to_vec()),
         (_, "/api/labs" | "/api/run") => ("403 Forbidden", "text/plain; charset=utf-8", "bad token".into()),
         _ => ("404 Not Found", "text/plain; charset=utf-8", "not found".into()),

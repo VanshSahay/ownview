@@ -2,6 +2,7 @@ mod json;
 mod labs;
 mod run;
 mod server;
+mod site;
 
 use std::{fs::File, io::Read, net::TcpListener, process::{exit, Command}};
 
@@ -10,6 +11,9 @@ fn main() {
     if let Err(e) = run::prepare() {
         eprintln!("{e}");
         exit(1);
+    }
+    if args.first().is_some_and(|a| a == "export") {
+        return site::export(args.get(1).map_or("site", String::as_str));
     }
     let port: u16 = args.iter().find_map(|a| a.parse().ok()).unwrap_or(7777);
     let listener = TcpListener::bind(("127.0.0.1", port)).unwrap_or_else(|e| {

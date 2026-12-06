@@ -40,15 +40,24 @@ pub fn prepare() -> Result<(), String> {
     Ok(())
 }
 
-fn reply(ok: bool, stdout: &str, stderr: &str, events: &str) -> String {
-    format!(
-        "{{\"ok\":{ok},\"stdout\":{},\"stderr\":{},\"events\":{events}}}",
-        json::s(stdout),
-        json::s(stderr)
-    )
+pub struct Out {
+    pub ok: bool,
+    pub stdout: String,
+    pub stderr: String,
+    pub events: String,
 }
 
-pub fn run(code: &str) -> String {
+impl Out {
+    pub fn json(&self) -> String {
+        format!("{{\"ok\":{},\"stdout\":{},\"stderr\":{},\"events\":{}}}", self.ok, json::s(&self.stdout), json::s(&self.stderr), self.events)
+    }
+}
+
+fn reply(ok: bool, stdout: &str, stderr: &str, events: &str) -> Out {
+    Out { ok, stdout: stdout.into(), stderr: stderr.into(), events: events.into() }
+}
+
+pub fn run(code: &str) -> Out {
     let dir = std::env::temp_dir().join(format!("ownview-{}-{}", std::process::id(), N.fetch_add(1, Ordering::Relaxed)));
     let (src, bin) = (dir.join("main.rs"), dir.join("main"));
     let rlib = RLIB.get().expect("prepare() not called");
@@ -72,7 +81,7 @@ pub fn run(code: &str) -> String {
     res
 }
 
-fn exec(bin: &std::path::Path) -> String {
+fn exec(bin: &std::path::Path) -> Out {
     let child = match Command::new(bin).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn() {
         Ok(c) => c,
         Err(e) => return reply(false, "", &e.to_string(), "[]"),

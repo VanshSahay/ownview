@@ -35,7 +35,7 @@ details summary .ch i{font-style:normal;transition:transform .15s}details[open] 
 .lab .tick{margin-left:auto;color:var(--ok);font:600 12px var(--mono);visibility:hidden}.lab.done .tick{visibility:visible}
 .sfoot{border-top:1px solid var(--line);padding:10px 14px;font:12px var(--sans)}
 .sfoot b{display:block;font-weight:600}.sfoot span{color:var(--muted);display:flex;align-items:center;gap:6px;margin-top:2px}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}.dot.off{background:var(--bad)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}.dot.off{background:var(--bad)}.dot.demo{background:#d97706}
 .prog{height:4px;background:var(--line);border-radius:2px;margin-top:8px;overflow:hidden}.prog i{display:block;height:100%;background:var(--accent);transition:width .3s}
 main{overflow:auto;padding:12px;min-width:0;position:relative}
 #menu{position:fixed;top:14px;left:14px;z-index:5;background:var(--card);border:1px solid var(--line)}
@@ -193,7 +193,7 @@ const $=id=>document.getElementById(id),T=new URLSearchParams(location.search).g
 const store=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const done=new Set(store('ownview-done',[])),recent=store('ownview-recent',[]);
 const SCRATCH={id:'scratch',cat:'Workspace',title:'Scratch experiment',about:'Write anything with Own, borrow, borrow_mut, mv and dup. Press Run to trace it.',code:'use ownview::Own;\n\nfn main() {\n    ownview::run(|| {\n        let s = Own::new("s", String::from("hello"));\n        let t = s.mv("t");\n        println!("{}", *t.borrow());\n    });\n}\n'};
-let imported=null,labs=[],cur,E=[],S=[],timer,curLine=0,errLines=new Set(),errCode='',pred=null,lastOk=null;
+let DEMO=false,imported=null,labs=[],cur,E=[],S=[],timer,curLine=0,errLines=new Set(),errCode='',pred=null,lastOk=null;
 const isBad=x=>x.cat=='Compiler errors';
 const KW=/^(as|break|const|continue|crate|else|enum|extern|false|fn|for|if|impl|in|let|loop|match|mod|move|mut|pub|ref|return|self|Self|static|struct|super|trait|true|type|unsafe|use|where|while)$/;
 const RX=/(\/\/.*)|("(?:\\.|[^"\\])*")|('[a-zA-Z_]\w*\b(?!'))|(\b\d[\d_]*(?:\.\d+)?\b)|(\b[A-Za-z_]\w*!)|(\b[A-Za-z_]\w*\b)/g;
@@ -272,9 +272,10 @@ function openLab(x){
 }
 function jump(n){code.focus();const p=code.value.split('\n').slice(0,n-1).join('\n').length+(n>1);code.setSelectionRange(p,p);gut.children[n-1]?.scrollIntoView({block:'center',behavior:'smooth'})}
 async function go(){
+  if(DEMO&&(!cur.result||code.value!==cur.code)){setStatus('bad','Replay mode: running edited code needs the local runner. <a href="docs.html#start" style="color:inherit;text-decoration:underline">Install it</a> with one command.');tab('pt');return}
   run.disabled=true;setStatus('','compiling…');
   try{
-    const r=await(await fetch('/api/run',{method:'POST',headers:H,body:code.value})).json();
+    const r=DEMO?cur.result:await(await fetch('/api/run',{method:'POST',headers:H,body:code.value})).json();
     errLines=new Set([...r.stderr.matchAll(/-->\s*\S*main\.rs:(\d+):\d+/g)].map(m=>+m[1]));
     errCode=(r.stderr.match(/error\[(E\d+)\]/)||[])[1]||'';
     show(r.events,r.ok?[r.stdout,r.stderr].filter(Boolean).join('\n')||'(no output)':r.stderr||r.stdout,!r.ok);
@@ -372,5 +373,13 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('click',e=>e.target.closest?.('button')?.blur());
 window.onhashchange=route;
-fetch('/api/labs',{headers:H}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(r=>{labs=r;renderHome();route()}).catch(()=>{dot.className=dot2.className='dot off';$('conn').textContent=$('conn2').textContent='No runner token';bantxt.innerHTML='Open the URL printed by <code>cargo run</code> so the page can reach your local runner.'});
+const load=async()=>{
+  try{const r=await fetch('/api/labs',{headers:H});if(!r.ok)throw 0;return await r.json()}
+  catch{const r=await fetch('labs.json');if(!r.ok)throw 0;DEMO=true;return await r.json()}
+};
+load().then(r=>{
+  labs=r;
+  if(DEMO){dot.className=dot2.className='dot demo';$('conn').textContent='Replay mode · pre-recorded traces';$('conn2').textContent='Replay mode';bantxt.innerHTML='Traces here are pre-recorded. To edit and run your own code, <a href="docs.html#start" style="color:var(--accent);font-weight:600">install the runner</a>.'}
+  renderHome();route();
+}).catch(()=>{dot.className=dot2.className='dot off';$('conn').textContent=$('conn2').textContent='No runner token';bantxt.innerHTML='Open the URL printed by <code>ownview</code> so the page can reach your local runner.'});
 </script>
