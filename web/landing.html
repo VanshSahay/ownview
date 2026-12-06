@@ -16,7 +16,7 @@ a{color:inherit;text-decoration:none}
 .rail.l{left:0}.rail.r{right:0;transform:scaleX(-1)}
 .wrap{max-width:1100px;margin:0 auto;border-inline:1px solid var(--line);background:var(--paper)}
 @media(max-width:1180px){.rail{display:none}}
-header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:12px 28px;border-bottom:1px solid var(--line);background:rgba(251,249,247,.82);backdrop-filter:blur(12px)}
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:12px 28px;border-bottom:1px solid var(--line);background:rgba(251,249,247,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .logo{display:flex;align-items:center;gap:9px;font:600 20px var(--mono);letter-spacing:-.03em}.logo b{color:var(--accent)}
 .px{width:26px;height:26px;image-rendering:pixelated}
 .sp{flex:1}
@@ -31,7 +31,7 @@ h2{font:600 clamp(30px,4vw,42px)/1.15 var(--sans);letter-spacing:-.035em;margin:
 mark{background:var(--sel);color:inherit;padding:0 .08em}
 .lead{color:#404040;max-width:46ch;margin:0 0 28px}
 .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center;padding-block:64px}
-@media(max-width:860px){.hero{grid-template-columns:1fr}}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
 .btns{display:flex;gap:12px;flex-wrap:wrap}
 .crabbox{justify-self:center;text-align:center}
 .disc{width:min(360px,80vw);aspect-ratio:1;border-radius:50%;border:1px solid var(--line);background:radial-gradient(circle at 50% 40%,#fff,#f6f2ee);display:grid;place-items:center;cursor:pointer}
@@ -42,8 +42,8 @@ mark{background:var(--sel);color:inherit;padding:0 .08em}
 .win{border-radius:12px;background:var(--card);border:1px solid var(--line);overflow:hidden;box-shadow:0 10px 40px rgba(60,20,10,.08)}
 .wbar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#efebe7;border-bottom:1px solid var(--line);font:12px var(--mono);color:var(--muted)}
 .wbar i{width:10px;height:10px;border-radius:50%;background:#d8d1ca}
-.demo{display:grid;grid-template-columns:1fr 1fr}
-@media(max-width:860px){.demo{grid-template-columns:1fr}}
+.demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:860px){.demo{grid-template-columns:minmax(0,1fr)}.code{border-right:0;border-bottom:1px solid var(--line)}}
 .code{font:13px/22px var(--mono);padding:14px 0;border-right:1px solid var(--line);white-space:pre;overflow:auto}
 .code div{padding:0 14px;height:22px}.code .cur{background:var(--accent-soft);box-shadow:inset 3px 0 var(--accent)}
 .code .g{display:inline-block;width:26px;color:#b8b0a8;user-select:none}
@@ -57,13 +57,13 @@ mark{background:var(--sel);color:inherit;padding:0 .08em}
 .say{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font:13px var(--mono);min-height:52px}.say em{font-style:normal;color:var(--accent);font-weight:600}.say small{color:var(--muted);display:block}
 .legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font:11px var(--mono);color:var(--muted)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px}
-@media(max-width:900px){.cards{grid-template-columns:1fr}}
-.fc{border-radius:16px;padding:24px;border:1px solid;display:flex;flex-direction:column;gap:6px}
+@media(max-width:900px){.cards{grid-template-columns:minmax(0,1fr)}}
+.fc{min-width:0;border-radius:16px;padding:24px;border:1px solid;display:flex;flex-direction:column;gap:6px}
 .fc.a{background:#fdf1ee;border-color:#f6d9d2}.fc.b{background:#fff7e6;border-color:#f7e3b5}.fc.c{background:#eff8ee;border-color:#d3ebd0}
 .fc svg{width:26px;height:26px;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .fc.a svg{stroke:#ce422b}.fc.b svg{stroke:#b45309}.fc.c svg{stroke:#15803d}
 .fc h3{margin:6px 0 0;font:600 20px var(--sans);letter-spacing:-.02em}.fc p{margin:0 0 14px;color:#555;font-size:14px}
-.vis{margin-top:auto;background:var(--card);border:1px solid rgba(0,0,0,.06);border-radius:10px;padding:12px;font:12px var(--mono)}
+.vis{overflow:auto;margin-top:auto;background:var(--card);border:1px solid rgba(0,0,0,.06);border-radius:10px;padding:12px;font:12px var(--mono)}
 .vis .lane{margin-bottom:4px}.vis .cell{height:18px;cursor:default}
 .err{white-space:pre;overflow:auto;color:var(--bad)}.err .hit{background:var(--bad-soft);display:block;box-shadow:inset 3px 0 var(--bad);padding-left:6px}
 .pr{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
@@ -71,7 +71,7 @@ mark{background:var(--sel);color:inherit;padding:0 .08em}
 .pr button.pick{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 #verdict{font:600 12px var(--sans);min-height:34px}
 .setup{display:grid;grid-template-columns:.8fr 1.2fr;gap:48px;align-items:start}
-@media(max-width:860px){.setup{grid-template-columns:1fr}}
+@media(max-width:860px){.setup{grid-template-columns:minmax(0,1fr)}}
 .link{color:var(--accent);font-weight:600;font-size:14px}
 .tabs{display:flex;gap:18px;margin-bottom:10px;font:600 14px var(--sans)}
 .tabs button{border:0;border-bottom:2px solid transparent;background:none;padding:4px 0 8px;color:var(--muted);cursor:pointer;font:inherit}.tabs button.on{color:var(--accent);border-color:var(--accent)}
@@ -93,6 +93,7 @@ footer{padding:64px 56px 28px}
 #word{display:block;width:100%;max-width:900px;margin:40px auto 0;height:auto}
 .legal{display:flex;justify-content:space-between;margin-top:24px;font-size:12px;color:var(--muted);flex-wrap:wrap;gap:8px}
 .rv{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s}.rv.in{opacity:1;transform:none}
+@media(max-width:520px){.hide-sm{display:none}.btn{padding:8px 12px}.cols{gap:28px}.fgrid{gap:24px}}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 </style>
 <div class="rail l"></div><div class="rail r"></div>
@@ -101,7 +102,7 @@ footer{padding:64px 56px 28px}
   <a class=logo href="/"><svg class=px viewBox="0 0 11 8" shape-rendering=crispEdges><path fill="#ce422b" d="M1 0h1v2H1zM9 0h1v2H9zM0 2h3v1H0zM8 2h3v1H8zM2 3h7v3H2zM1 4h1v2H1zM9 4h1v2H9zM3 6h1v2H3zM7 6h1v2H7z"/><path fill="#fff" d="M4 4h1v1H4zM6 4h1v1H6z"/></svg><span>own<b>view</b></span></a>
   <span class=sp></span>
   <a class=btn href="/docs">Docs</a>
-  <a class=btn href="#setup">Run locally</a>
+  <a class="btn hide-sm" href="#setup">Run locally</a>
   <a class="btn primary lablink" href="/lab">Open lab ↗</a>
 </header>
 
@@ -114,7 +115,7 @@ footer{padding:64px 56px 28px}
   </div>
   <div class=crabbox>
     <div class=disc id=disc title="Say hello to the crab"><canvas id=crab width=440 height=360></canvas></div>
-    <div class=mini><button id=pause>❚❚ pause</button></div>
+    <div class=mini><button id=pause>❚❚ pause</button><button id=snd>🔇 sound off</button></div>
   </div>
 </section>
 
@@ -188,7 +189,7 @@ footer{padding:64px 56px 28px}
   <h2 class=rv>Before you start</h2>
   <details class=rv><summary>Does my code run in the browser?</summary><p>No. The page talks to a small runner on your machine. It compiles your code with your own <code>rustc</code> and runs it locally. Requests need a random token that is printed when the runner starts, and the runner only listens on 127.0.0.1.</p></details>
   <details class=rv><summary>Can I use this with my own code?</summary><p>Yes, in the Scratch experiment. Wrap values with <code>Own::new("name", value)</code> and use <code>.borrow()</code>, <code>.borrow_mut()</code>, <code>.mv("new")</code> and <code>.dup("copy")</code>. They are real references, so rustc enforces the same rules as in normal Rust.</p></details>
-  <details class=rv><summary>What can I learn beyond ownership?</summary><p>Today the labs cover moves, shared and mutable borrows, clones, drop order and the four most common borrow-checker errors. Lifetimes, Rc and RefCell, and threads are the natural next labs. Each lab is a plain text file in the <code>labs/</code> folder.</p></details>
+  <details class=rv><summary>What can I learn beyond ownership?</summary><p>There are 46 labs: moves, borrows, scopes and drops, lifetimes, Rc, and 13 compiler-error challenges. RefCell and threads are the natural next labs. Each lab is a plain text file in the <code>labs/</code> folder, so adding one takes a minute.</p></details>
 </section>
 
 <footer>
@@ -215,12 +216,15 @@ const bay=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
 let tt=0,paused=false,over=false;
 function mask(t){
   const w=Math.sin(t)*2,g=Array.from({length:H},()=>new Uint8Array(W));
+  const eye=(x,y,a)=>Math.hypot(x-a,y-18);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-    const cl=(a,b)=>(x-a)**2+(y-b)**2<=24;
-    let on=((x-22)/12.5)**2+((y-21)/8.5)**2<=1||cl(7,12+w)||cl(37,12-w)||seg(x,y,13,19,7,12+w,1.3)||seg(x,y,31,19,37,12-w,1.3)||seg(x,y,18,15,17,9,1)||seg(x,y,26,15,27,9,1)||(x-17)**2+(y-8)**2<=5||(x-27)**2+(y-8)**2<=5;
-    for(let i=0;i<3;i++){const k=Math.sin(t*2+i)*1.2;on=on||seg(x,y,14+i*3,26,5+i*2,31+k,.9)||seg(x,y,30-i*3,26,39-i*2,31-k,.9)}
-    if(on&&((x-7)**2+(y-(12+w))**2<=24&&y<12+w-1&&Math.abs(x-8)<1.1||(x-37)**2+(y-(12-w))**2<=24&&y<12-w-1&&Math.abs(x-36)<1.1))on=false;
-    if(on&&((x-17)**2+(y-8)**2<=1.2||(x-27)**2+(y-8)**2<=1.2))on=false;
+    const cl=(a,b,r)=>(x-a)**2+(y-b)**2<=r*r;
+    let on=((x-22)/14.5)**2+((y-22.5)/10.5)**2<=1||cl(7,11+w,5.2)||cl(37,11-w,5.2)||seg(x,y,12,20,8,14+w,1.7)||seg(x,y,32,20,36,14-w,1.7);
+    for(let i=0;i<3;i++){const k=Math.sin(t*2+i)*1.2;on=on||seg(x,y,13+i*3,28,5+i*2.5,33+k,.9)||seg(x,y,31-i*3,28,39-i*2.5,33-k,.9)}
+    if(on&&(cl(4.2,7+w,2.4)||cl(39.8,7-w,2.4)))on=false;
+    if(on&&(eye(x,y,16.5)<3.3||eye(x,y,27.5)<3.3))on=false;
+        if(!on&&(cl(17.3,19,1.6)||cl(28.3,19,1.6)))on=true;
+    if(on&&Math.abs(x-22)<5&&y>23&&Math.abs(Math.hypot(x-22,y-20.5)-3.6)<.7)on=false;
     g[y][x]=on?1:0;
   }
   return g;
@@ -229,7 +233,7 @@ function drawCrab(){
   const g=mask(tt);cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle=over?hot:'#232323';
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
     if(!g[y][x])continue;
-    const edge=!g[y-1]?.[x]||!g[y+1]?.[x]||!g[y][x-1]||!g[y][x+1],sh=.25+.55*(y/H);
+    const edge=!g[y-1]?.[x]||!g[y+1]?.[x]||!g[y][x-1]||!g[y][x+1],sh=.4+.5*(y/H);
     if(edge||sh*16>bay[y&3][x&3]){cx.beginPath();cx.arc(x*P+P/2,y*P+P/2,edge?4.4:3.6,0,7);cx.fill()}
   }
 }
@@ -238,7 +242,17 @@ let reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 setInterval(()=>{if(!paused&&!reduce){tt+=.35;drawCrab()}},110);
 const disc=document.getElementById('disc');
 disc.onmouseenter=()=>{over=true;drawCrab()};disc.onmouseleave=()=>{over=false;drawCrab()};
-disc.onclick=()=>{tt+=3;over=!over;drawCrab()};
+let sound=localStorage.getItem('ownview-sound')=='1',ac;
+function snip(){
+  if(!sound)return;
+  ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+  [0,.1].forEach((d,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t0=ac.currentTime+d;o.type='square';o.frequency.value=i?520:740;g.gain.setValueAtTime(.05,t0);g.gain.exponentialRampToValueAtTime(.001,t0+.07);o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+.08)});
+}
+const snd=document.getElementById('snd');
+const paintSnd=()=>snd.textContent=sound?'🔊 sound on':'🔇 sound off';
+paintSnd();
+snd.onclick=()=>{sound=!sound;localStorage.setItem('ownview-sound',sound?'1':'0');paintSnd();snip()};
+disc.onclick=()=>{tt+=3;over=!over;drawCrab();snip()};
 document.getElementById('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'▶ play':'❚❚ pause'};
 
 /* live demo */
