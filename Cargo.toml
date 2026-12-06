@@ -2,3 +2,10 @@
 name = "ownview"
 version = "0.1.0"
 edition = "2021"
+description = "See what your Rust code does while it runs: trace moves, borrows and drops on a timeline."
+license = "MIT AND OFL-1.1"
+repository = "https://github.com/VanshSahay/ownview"
+readme = "README.md"
+keywords = ["ownership", "borrow-checker", "visualization", "education", "learning"]
+categories = ["development-tools", "visualization"]
+include = ["src/**", "web/**", "labs/**", "build.rs", "README.md", "LICENSE"]

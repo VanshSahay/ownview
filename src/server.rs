@@ -6,13 +6,12 @@ use std::{
     thread,
 };
 
-pub fn serve(port: u16, token: String) -> io::Result<()> {
+pub fn serve(listener: TcpListener, token: String) {
     let token = Arc::new(token);
-    for s in TcpListener::bind(("127.0.0.1", port))?.incoming().flatten() {
+    for s in listener.incoming().flatten() {
         let t = token.clone();
         thread::spawn(move || handle(s, &t));
     }
-    Ok(())
 }
 
 fn handle(mut s: TcpStream, token: &str) {

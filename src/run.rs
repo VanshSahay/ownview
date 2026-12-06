@@ -1,16 +1,44 @@
 use crate::json;
 use std::{
+    collections::hash_map::DefaultHasher,
     fs,
+    hash::{Hash, Hasher},
+    path::PathBuf,
     process::{Command, Stdio},
     sync::{
         atomic::{AtomicUsize, Ordering},
-        mpsc,
+        mpsc, OnceLock,
     },
     thread,
     time::Duration,
 };
 
 static N: AtomicUsize = AtomicUsize::new(0);
+static RLIB: OnceLock<PathBuf> = OnceLock::new();
+const LIB: &str = include_str!("lib.rs");
+
+pub fn prepare() -> Result<(), String> {
+    let ver = Command::new("rustc").arg("-vV").output().map_err(|e| format!("rustc not found on PATH ({e}). Install Rust from https://rustup.rs"))?;
+    let mut h = DefaultHasher::new();
+    (LIB, &ver.stdout).hash(&mut h);
+    let dir = std::env::temp_dir().join(format!("ownview-{:016x}", h.finish()));
+    let rlib = dir.join("libownview.rlib");
+    if !rlib.exists() {
+        let src = dir.join("lib.rs");
+        fs::create_dir_all(&dir).and_then(|_| fs::write(&src, LIB)).map_err(|e| e.to_string())?;
+        let out = Command::new("rustc")
+            .args(["--edition", "2021", "--crate-type", "rlib", "--crate-name", "ownview", "--color", "never", "-o"])
+            .arg(&rlib)
+            .arg(&src)
+            .output()
+            .map_err(|e| e.to_string())?;
+        if !out.status.success() {
+            return Err(String::from_utf8_lossy(&out.stderr).into());
+        }
+    }
+    RLIB.set(rlib).ok();
+    Ok(())
+}
 
 fn reply(ok: bool, stdout: &str, stderr: &str, events: &str) -> String {
     format!(
@@ -23,7 +51,7 @@ fn reply(ok: bool, stdout: &str, stderr: &str, events: &str) -> String {
 pub fn run(code: &str) -> String {
     let dir = std::env::temp_dir().join(format!("ownview-{}-{}", std::process::id(), N.fetch_add(1, Ordering::Relaxed)));
     let (src, bin) = (dir.join("main.rs"), dir.join("main"));
-    let rlib = std::env::current_exe().unwrap().with_file_name("libownview.rlib");
+    let rlib = RLIB.get().expect("prepare() not called");
     let out = fs::create_dir_all(&dir)
         .and_then(|_| fs::write(&src, code))
         .and_then(|_| {
