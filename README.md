@@ -14,3 +14,5 @@ Open the URL it prints (`http://127.0.0.1:7777/?t=…`). Docs live at `/docs` in
 - `labs/`: one text file per lab
 
 The runner compiles and runs the code you type, with your permissions and no sandbox. It binds to 127.0.0.1 and requires a per-launch token.
+
+Headings use Geist Pixel (SIL Open Font License, see `web/fonts/LICENSE-Geist.txt`).

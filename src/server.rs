@@ -40,13 +40,15 @@ fn respond(s: &mut TcpStream, token: &str) -> io::Result<()> {
     let mut body = vec![0; len];
     r.read_exact(&mut body)?;
     let (status, ct, out) = match (method.as_str(), path.as_str()) {
-        ("GET", "/") => ("200 OK", "text/html", include_str!("../web/landing.html").to_string()),
-        ("GET", "/docs") => ("200 OK", "text/html", include_str!("../web/docs.html").to_string()),
-        ("GET", "/lab") => ("200 OK", "text/html", include_str!("../web/lab.html").to_string()),
-        ("GET", "/api/labs") if authed => ("200 OK", "application/json", labs::all()),
-        ("POST", "/api/run") if authed => ("200 OK", "application/json", run::run(&String::from_utf8_lossy(&body))),
-        (_, "/api/labs" | "/api/run") => ("403 Forbidden", "text/plain", "bad token".into()),
-        _ => ("404 Not Found", "text/plain", "not found".into()),
+        ("GET", "/") => ("200 OK", "text/html; charset=utf-8", include_str!("../web/landing.html").into()),
+        ("GET", "/docs") => ("200 OK", "text/html; charset=utf-8", include_str!("../web/docs.html").into()),
+        ("GET", "/lab") => ("200 OK", "text/html; charset=utf-8", include_str!("../web/lab.html").into()),
+        ("GET", "/api/labs") if authed => ("200 OK", "application/json; charset=utf-8", labs::all().into()),
+        ("POST", "/api/run") if authed => ("200 OK", "application/json; charset=utf-8", run::run(&String::from_utf8_lossy(&body)).into()),
+        ("GET", "/fonts/geist-pixel.woff2") => ("200 OK", "font/woff2", include_bytes!("../web/fonts/geist-pixel.woff2").to_vec()),
+        (_, "/api/labs" | "/api/run") => ("403 Forbidden", "text/plain; charset=utf-8", "bad token".into()),
+        _ => ("404 Not Found", "text/plain; charset=utf-8", "not found".into()),
     };
-    write!(s, "HTTP/1.1 {status}\r\nContent-Type: {ct}; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{out}", out.len())
+    write!(s, "HTTP/1.1 {status}\r\nContent-Type: {ct}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", out.len())?;
+    s.write_all(&out)
 }
