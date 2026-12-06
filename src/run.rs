@@ -78,7 +78,8 @@ pub fn run(code: &str) -> Out {
         Ok(_) => exec(&bin),
     };
     let _ = fs::remove_dir_all(&dir);
-    res
+    let cache = format!("{}/", rlib.parent().unwrap().display());
+    Out { stderr: res.stderr.replace(&format!("{}/", dir.display()), "").replace(&cache, "ownview/"), ..res }
 }
 
 fn exec(bin: &std::path::Path) -> Out {

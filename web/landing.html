@@ -174,16 +174,16 @@ h1,h2,.fgrid h3,.fc h3{font-family:"Geist Pixel",var(--sans);font-weight:400;let
     <div class=rv>
       <div class=eyebrow>Local setup</div>
       <h2>Capture your first run.</h2>
-      <p class=lead style=margin-bottom:20px>With Rust installed, run these commands to start the lab on your computer. Try <b>Move transfers ownership</b> first to see a value change hands.</p>
+      <p class=lead style=margin-bottom:20px>With Rust installed, run these commands to start the lab on your computer. Not ready to install? The hosted lab replays every lab's recorded trace. Try <b>Move transfers ownership</b> first to see a value change hands.</p>
       <a class=link href="/docs">Setup guide ↗</a>
     </div>
     <div class=rv>
-      <div class=tabs><button class=on data-c="0">Browser lab</button><button data-c="1">Custom port</button></div>
+      <div class=tabs><button class=on data-c="0">Install</button><button data-c="1">From source</button></div>
       <div class=term>
         <div class=tb>Shell<button id=copy>Copy</button></div>
         <pre id=cmd></pre>
       </div>
-      <p class=note>When the runner starts, open the URL it prints, like <code>127.0.0.1:7777/?t=…</code>.</p>
+      <p class=note>The runner opens your browser at a private URL like <code>127.0.0.1:7777/?t=…</code>. Pass <code>--no-open</code> to skip that, or a port number to change it.</p>
     </div>
   </div>
 </section>
@@ -283,7 +283,7 @@ document.getElementById('pr').onclick=e=>{
 };
 
 /* setup tabs + copy */
-const cmds=[['cd ownview','cargo run'],['cd ownview','cargo run -- 8080']];
+const cmds=[['cargo install --git https://github.com/VanshSahay/ownview','ownview'],['git clone https://github.com/VanshSahay/ownview.git','cd ownview','cargo run']];
 const cmd=document.getElementById('cmd');
 function setCmd(i){cmd.innerHTML=cmds[i].map(l=>{const[a,...r]=l.split(' ');return`<span class=k>${a}</span> ${r.join(' ')}`}).join('\n');cmd.dataset.i=i}
 setCmd(0);

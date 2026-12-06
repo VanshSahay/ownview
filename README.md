@@ -1,18 +1,70 @@
 # ownview
 
-See what your Rust code does while it runs. Trace every move, borrow and drop on a timeline, and practise with 46 ownership and borrowing labs. Runs locally.
+**See what your Rust code does while it runs.** Step through every create, move, borrow and drop on a timeline, fix real borrow-checker errors, and practise with 46 ownership labs. Runs locally. Free and open source.
+
+![Stepping through a move](assets/demo.gif)
+
+## Try it
 
 ```
-cargo run
+cargo install --git https://github.com/VanshSahay/ownview
+ownview
 ```
 
-Open the URL it prints (`http://127.0.0.1:7777/?t=…`). Docs live at `/docs` in the running app and in [web/docs.html](web/docs.html).
+Needs Rust 1.82+ on macOS or Linux. It opens your browser at a private `127.0.0.1` URL. From a clone, `cargo run` does the same.
 
-- `src/lib.rs`: the tracer (`Own`, `run`)
-- `src/`: local runner (std only, no dependencies)
-- `web/`: landing page, lab, docs
-- `labs/`: one text file per lab
+Not ready to install? `ownview export site` builds a static **replay** site with every lab's recorded trace (no runner needed), which you can host anywhere.
 
-The runner compiles and runs the code you type, with your permissions and no sandbox. It binds to 127.0.0.1 and requires a per-launch token.
+## What you get
 
-Headings use Geist Pixel (SIL Open Font License, see `web/fonts/LICENSE-Geist.txt`).
+- **A timeline per value:** owns, borrowed, mutably borrowed, moved, dropped, with the matching source line highlighted at each step.
+- **46 labs** in six groups: Ownership, Borrowing, Scopes & drops, Lifetimes, Shared ownership (Rc), and 13 compiler-error challenges.
+- **Predict the outcome** before you run: will it compile?
+- **Real compiler errors** with a jump to the line and a link to the error docs.
+- **Scratch experiment, capture export and import** for your own code.
+
+![Lab view](assets/lab.png)
+![A compiler error challenge](assets/error.png)
+
+## Use it on your own code
+
+Wrap your program in `ownview::run` and create values with `Own`. The guards are real references, so rustc enforces the usual rules.
+
+```rust
+use ownview::Own;
+
+fn main() {
+    ownview::run(|| {
+        let mut s = Own::new("s", String::from("hi"));
+        s.borrow_mut().push('!');
+        let t = s.mv("t");
+        println!("{}", *t.borrow());
+    });
+}
+```
+
+Full API, lab format and capture format: [web/docs.html](web/docs.html), or `/docs` in the running app.
+
+## Limits
+
+- Moves are only recorded through `.mv()`; a plain `let t = s;` can't be observed at run time.
+- Names are typed by hand, and the log is per thread.
+- The runner compiles and runs the code you type, with your permissions and no sandbox. It listens on `127.0.0.1` only and needs a per-launch token. Do not expose the port.
+
+## Contributing
+
+A lab is one text file in [labs/](labs/):
+
+```
+Category|Title
+One or two sentences shown above the editor.
+---
+use ownview::Own;
+...
+```
+
+`ownview export site` runs every lab and fails if a compile-error lab stops failing with its error code, or a working lab stops producing events. CI runs it on every push. Use `OWNVIEW_LABS=labs ownview` to see edits without rebuilding.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). Headings use Geist Pixel under the SIL Open Font License, see `web/fonts/LICENSE-Geist.txt`.

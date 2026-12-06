@@ -39,11 +39,18 @@ h1,h2{font-family:"Geist Pixel",var(--sans);font-weight:400;letter-spacing:-.02e
 <p>ownview compiles small Rust programs on your machine and records every create, move, borrow and drop, so you can step through them on a timeline.</p>
 
 <h2 id=start>Quick start</h2>
-<p>You need a stable Rust toolchain (<code>rustc</code> and <code>cargo</code>).</p>
-<pre><code><span class=k>git</span> clone https://github.com/VanshSahay/ownview.git
-<span class=k>cd</span> ownview
-<span class=k>cargo</span> run</code></pre>
-<p>The runner prints a URL such as <code>http://127.0.0.1:7777/?t=…</code>. Open that exact URL. Pass a port as the first argument if 7777 is busy: <code>cargo run -- 8080</code>.</p>
+<p>You need a stable Rust toolchain (<code>rustc</code> and <code>cargo</code>, version 1.82 or newer) on macOS or Linux.</p>
+<pre><code><span class=k>cargo</span> install --git https://github.com/VanshSahay/ownview
+<span class=k>ownview</span></code></pre>
+<p>Or from a clone: <code>git clone https://github.com/VanshSahay/ownview.git &amp;&amp; cd ownview &amp;&amp; cargo run</code>.</p>
+<p>The runner opens your browser at a private URL such as <code>http://127.0.0.1:7777/?t=…</code> and also prints it. Options:</p>
+<ul>
+<li><code>ownview 8080</code> uses another port.</li>
+<li><code>ownview --no-open</code> prints the URL without opening a browser.</li>
+<li><code>ownview export site</code> checks every lab and writes a static replay site to <code>site/</code>.</li>
+</ul>
+<p>The first start compiles the tracer once with your own <code>rustc</code> and caches it in your temp folder.</p>
+<div class=note>The hosted or exported site is <b>replay mode</b>: every lab and its recorded trace works, plus import and export. Editing and running new code needs the local runner.</div>
 
 <h2 id=tracer>The tracer API</h2>
 <p>Wrap your program in <code>ownview::run</code> and create values with <code>Own::new</code>. Every method returns real Rust types, so the borrow checker applies exactly as usual.</p>
@@ -80,7 +87,7 @@ h1,h2{font-family:"Geist Pixel",var(--sans);font-weight:400;letter-spacing:-.02e
 </ul>
 
 <h2 id=labs>Writing a lab</h2>
-<p>A lab is a text file in <code>labs/</code>. Files are listed in filename order, and the runner reads the folder on every request, so no rebuild is needed.</p>
+<p>A lab is a text file in <code>labs/</code>. Files are listed in filename order. The binary has the labs built in; set <code>OWNVIEW_LABS=labs</code> to read the folder on every request instead, so edits show up without a rebuild.</p>
 <pre><code>Category|Title
 One or two sentences shown above the editor.
 ---
@@ -115,10 +122,11 @@ fn main() { ownview::run(|| { /* ... */ }); }</code></pre>
 
 <h2 id=trouble>Troubleshooting</h2>
 <ul>
-<li><b>“No runner token”</b>: open the full URL that <code>cargo run</code> printed, including <code>?t=…</code>.</li>
+<li><b>“No runner token”</b>: open the full URL that <code>ownview</code> printed, including <code>?t=…</code>.</li>
 <li><b>“timed out after 10s”</b>: the program loops or blocks. Check for infinite loops.</li>
 <li><b>Compile errors mention a temp path</b>: that is the scratch file. Use the line numbers.</li>
-<li><b>Port in use</b>: pass another port, <code>cargo run -- 8081</code>.</li>
+<li><b>Port in use</b>: pass another port, <code>ownview 8081</code>.</li>
+<li><b>“rustc not found”</b>: install Rust from rustup.rs and open a new terminal.</li>
 </ul>
 </main>
 </div>
